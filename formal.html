@@ -7042,8 +7042,8 @@ S.renderLearn=function(){
   var audioOpen=!!S.teachAudioOpen;
   var html='<div class="teach-audio'+(audioOpen?' open':'')+'"><button type="button" id="teachAudioToggle" class="teach-audio-toggle" aria-expanded="'+(audioOpen?'true':'false')+'" aria-controls="teachTools">'+S.esc(txTeach("朗讀","朗读","Read aloud"))+(audioOpen?' ▴':' ▾')+'</button><div class="actions teach-tools" id="teachTools"><button type="button" id="hlSelBtn">'+S.esc(S.t("teach.hl")||"標示")+'</button><button type="button" id="ttsPlay" class="primary">'+S.esc(S.t("teach.play")||"朗讀")+'</button><button type="button" id="ttsPause">'+S.esc(S.t("teach.pause")||"暫停")+'</button><button type="button" id="ttsStop">'+S.esc(S.t("teach.stop")||"停止")+'</button><select id="ttsLang"><option value="zh">繁</option><option value="hans">简</option><option value="en">EN</option></select><select id="ttsVoice"></select></div></div>';
   html+='<p class="muted">'+S.esc(S.modTitle(mod))+' · '+S.esc(title)+(S.state.doneUnits[cur.uid]?" ✓":"")+'</p>';
+  html+='<div id="teachPane"></div>';
   html+=visualFor(cur.uid, title, note);
-    html+='<div id="teachPane"></div>';
   html+='<div class="actions" style="margin-top:12px"><button type="button" class="primary" id="markDone">'+S.esc(S.t("teach.done")||"Done")+'</button>';
   html+='<a class="pill" href="'+S.esc(u.url||mod.url||"#")+'" target="_blank" rel="noopener">'+S.esc(txTeach("單元來源","单元来源","Unit source"))+'</a>';
   html+='<a class="pill" href="'+S.esc(mod.url||"#")+'" target="_blank" rel="noopener">'+S.esc(S.t("ui.official")||"official")+'</a>';
@@ -7098,6 +7098,19 @@ S.renderLearn=function(){
   document.getElementById("markDone").onclick=function(){ S.state.doneUnits[cur.uid]=1; S.state.pet.xp=(S.state.pet.xp||0)+2; S.touchStreak(); S.saveState(S.state); S.renderProgress(); S.renderLearn(); S.renderToc(); };
   var gm=document.getElementById("gotoMindChap"); if(gm) gm.onclick=function(){ S.openChapterMind(mod.id, S.pack&&S.pack.examId); };
   S.wrapTermsIn(box);
+  var paneNow=document.getElementById("teachPane");
+  if(paneNow){
+    var pager=document.getElementById("pagePager");
+    var limit=8;
+    if(pager && !pager.classList.contains("empty")){
+      var ar=pager.getBoundingClientRect();
+      if(ar.height>0 && ar.bottom>0 && ar.bottom<window.innerHeight) limit=ar.bottom+8;
+    }
+    var pr=paneNow.getBoundingClientRect();
+    if(pr.top < limit-4 || pr.top > Math.min(window.innerHeight*0.42, 360)){
+      window.scrollTo(0, Math.max(0, window.scrollY + pr.top - limit));
+    }
+  }
 };
 
 S.renderTeachTry=function(box, cur, note, title){
@@ -7105,7 +7118,7 @@ S.renderTeachTry=function(box, cur, note, title){
   var src=cur.unit.url||cur.mod.url||"#";
   var self=S.t("lab.self")||S.t("ui.self")||"自擬";
   function footer(){
-    return '<div class="src"><span class="pill">'+S.esc(self)+'</span> <a href="'+S.esc(src)+'" target="_blank" rel="noopener">"+S.esc(txTeach("來源","来源","Source"))+"</a> '
+    return '<div class="src"><span class="pill">'+S.esc(self)+'</span> <a href="'+S.esc(src)+'" target="_blank" rel="noopener">'+S.esc(txTeach("來源","来源","Source"))+'</a> '
       +'<button type="button" class="try-mind-link" id="tryMindBtn">'+S.esc(S.lang==="en"?"Chapter mind map":(S.lang==="hans"?"本章脑图":"本章腦圖"))+'</button></div>'
       +'<div id="tryFb" class="feedback hidden"></div>';
   }
