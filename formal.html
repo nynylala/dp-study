@@ -2896,6 +2896,8 @@ html[data-theme="night"]{ --chip:#24304a; --toc-h-bg:#24304a; }
   .sim-char .lid,.sim-avatar.moving .leg-l,.sim-avatar.moving .leg-r,.sim-avatar.moving .arm-l,.sim-avatar.moving .arm-r,.sim-avatar.moving .char-bob,.sim-avatar:not(.moving) .char-bob,.sim-avatar-lg .char-bob,.route-piece .char-bob,.route-piece.moving .leg-l,.route-piece.moving .leg-r,.route-piece.moving .arm-l,.route-piece.moving .arm-r,.panel.active,.dice-face.rolling{animation:none}
   .sim-char .lid{transform:scaleY(0)}
 }
+/* written-zh-20261218：DP-600 書面語繁體時，思維導圖滑動提示改書面語 */
+html.written-zh .mm-scroll::before{ content:"← 左右滑動看分支 →"; }
 
 
 /* video600 */
@@ -2965,7 +2967,7 @@ html[data-theme="night"]{ --chip:#24304a; --toc-h-bg:#24304a; }
 <main class="main">
 <div class="top-controls" id="topControls"><div class="controls">
 <label><span data-i="ui.exam">考試</span><select id="examSelect"><option value="DP-800">DP-800</option><option value="DP-600">DP-600</option><option value="DP-700">DP-700</option></select></label>
-<label><span data-i="ui.lang">語言</span><select id="langSelect"><option value="zh">繁體</option><option value="hans">简体</option><option value="en">English</option></select></label>
+<label><span data-i="ui.lang">語言</span><select id="langSelect"><option value="zh">繁體</option><option value="hantw">書面語繁體</option><option value="hans">简体</option><option value="en">English</option></select></label>
 <label><span data-i="ui.theme">主題</span><select id="themeSelect"><option value="pastel">預設</option><option value="night" data-theme-opt="night">夜間</option><option value="notebook" data-theme-opt="notebook">筆記</option><option value="cartoon" data-theme-opt="cartoon">卡通</option><option value="mint" data-theme-opt="mint">薄荷</option></select></label>
 <div class="top-progress" title="進度"><span class="top-progress-label"><span data-i="ui.progress">進度</span> <span id="progressLabel">0%</span></span><div class="progress"><i id="progressFill"></i></div></div>
 <button type="button" id="drawToggle" data-i="draw.off">畫畫模式</button>
@@ -10089,6 +10091,204 @@ S.showPanel=function(id){
   }
   return S._showPanelV600(id);
 };
+})(window.StudyShell);
+/* written-zh-20261218：語言「書面語繁體」(hantw)。
+   資料仍取原本的繁體（zh），只在顯示層把粵語口語改寫成書面語。
+   DP-600：整個頁面；其他考試：只改共用介面，不改該考試自己的教材文字。 */
+(function(S){
+"use strict";
+S.WRITTEN_LANG = "hantw";
+var PHRASES = [["係咪", "是否"], ["係咩", "是甚麼"], ["即係", "即是"], ["就係", "就是"], ["但係", "但是"], ["定係", "還是"], ["淨係", "只是"], ["真係", "真的"], ["都係", "都是"], ["只係", "只是"], ["亦係", "也是"], ["梗係", "當然是"], ["咪仲", "是否還"], ["呢啲", "這些"], ["嗰啲", "那些"], ["邊啲", "哪些"], ["某啲", "某些"], ["呢個", "這個"], ["嗰個", "那個"], ["邊個", "哪個"], ["呢度", "這裡"], ["嗰度", "那裡"], ["邊度", "哪裡"], ["呢站", "這一站"], ["嗰站", "那一站"], ["呢句", "這句"], ["嗰句", "那句"], ["邊句", "哪句"], ["呢條", "這條"], ["嗰條", "那條"], ["呢部", "這部"], ["呢頁", "這頁"], ["呢題", "這題"], ["呢模組", "這個模組"], ["呢一", "這一"], ["嗰一", "那一"], ["邊一", "哪一"], ["呢三", "這三"], ["呢兩", "這兩"], ["呢種", "這種"], ["邊種", "哪種"], ["邊項", "哪項"], ["邊層", "哪一層"], ["邊樣", "怎樣"], ["點樣", "怎樣"], ["點解", "為何"], ["點揀", "如何選擇"], ["點分", "如何區分"], ["點測", "如何測試"], ["點連", "如何連接"], ["點落", "如何落實"], ["唔好", "不要"], ["唔使", "不用"], ["唔係", "不是"], ["唔會", "不會"], ["唔可以", "不可以"], ["唔同", "不同"], ["唔一定", "不一定"], ["唔等於", "不等於"], ["唔啱", "不對"], ["唔止", "不只"], ["唔夠", "不夠"], ["唔准", "不准"], ["使唔使", "需不需要"], ["搵唔到", "找不到"], ["入唔入到", "能否進入"], ["齊唔齊", "是否齊全"], ["啱唔啱", "是否正確"], ["可唔可以", "可不可以"], ["答唔", "答不"], ["用嚟", "用來"], ["嚟自", "來自"], ["再嚟一局", "再來一局"], ["返嚟", "回來"], ["同埋", "以及"], ["放埋一齊", "放在一起"], ["而家", "現在"], ["先至", "才"], ["之後先", "之後才"], ["後先", "後才"], ["記低", "記下"], ["試下", "試一試"], ["睇下游", "看下游"], ["睇下", "看一下"], ["留低", "保留"], ["睇得到", "看得到"], ["一齊", "一起"], ["穩陣", "穩妥"], ["好叻呀", "做得好"], ["答完喇", "答完了"], ["瞓緊", "睡眠中"], ["做緊乜", "正在做甚麼"], ["講緊", "正在講"], ["睇緊", "正在看"], ["擲緊", "正在擲"], ["郁緊", "正在變動"], ["請先剔確認", "請先勾選確認"], ["撳", "按"], ["做晒", "做完"], ["關晒", "關閉所有"], ["刪晒", "刪除所有"], ["包晒", "包含全部"], ["講晒", "講完"], ["背晒", "背熟"], ["晒", "全部"], ["佢哋", "它們"], ["我哋", "我們"], ["你哋", "你們"], ["有冇", "有沒有"], ["乜嘢", "甚麼"], ["咩嘢", "甚麼"], ["所有嘢", "所有東西"], ["嘅嘢", "的東西"], ["為咗", "為了"], ["咁簡單", "那麼簡單"], ["咁", "那麼"], ["跟住", "接著"], ["一部", "一部分"], ["點判斷", "如何判斷"], ["攞", "拿"], ["好多", "許多"], ["搞清楚", "弄清楚"], ["跳返", "跳回"], ["交返", "交回"], ["搵返", "找回"], ["按返", "按回"], ["撳返", "按回"], ["返去", "回去"], ["返嚟", "回來"], ["仲欠", "還欠"], ["仲見", "仍見"], ["仲可", "還可"], ["仲有", "還有"], ["仲返", "仍返"], ["仲在", "仍在"], ["仲", "還"], ["阻住", "阻礙"], ["唔郁", "不動"], ["數據在郁", "數據在變動"], ["Activator 郁", "Activator 啟動"], ["郁", "動"], ["淨顯示", "只顯示"], ["淨星型", "只是星型"], ["使不用", "需不需要"], ["識得用", "懂得用"], ["識寫", "會寫"], ["識用", "會用"], ["已識", "已掌握"], ["要識", "要懂得"], ["等於識", "等於懂得"], ["團隊識 ", "團隊會 "], ["倉庫識寫", "倉庫會寫"], ["較傾", "較傾向"], ["應傾 ", "應傾向 "], ["同 KQL 傾 ", "同 KQL 傾向 "], ["放在邊", "放在哪裡"], ["邊條", "哪條"], ["邊類", "哪類"], ["邊時", "何時"], ["差在邊", "差在哪裡"], ["檔案呢？", "檔案呢？"], ["醒緊", "清醒"], ["瞓緊", "睡眠中"], ["欄要慳", "欄要精簡"], ["用得著", "用得到"], ["讀寫都得", "讀寫都可以"], ["撳兩下", "按兩下"], ["兩下", "兩下"], ["溫嘅部分", "溫習的部分"], ["跟住工位", "跟著工位"], ["跟住生效", "隨即生效"], ["點測試", "如何測試"], ["點配合", "如何配合"], ["點協作", "如何協作"], ["點服務", "如何服務"], ["點組成", "如何組成"], ["點幫", "如何幫助"], ["你點想", "你怎樣想"], ["行去", "走到"], ["成日", "經常"], ["撈亂", "混淆"], ["有幾多", "有多少"], ["有幾敏感", "有多敏感"], ["有幾快", "有多快"], ["幾易擴展", "多容易擴展"], ["幾有彈性", "多有彈性"], ["幾嚴格", "多嚴格"], ["設定幾簡單", "設定相當簡單"], ["簡單啲", "簡單一些"], ["易讀啲", "更易讀"], ["細啲", "小一些"], ["有啲", "有些"], ["起嚟", "起來"], ["幾耐", "多久"], ["通唔通", "是否通順"], ["可唔可信", "是否可信"], ["會唔會", "會不會"], ["話俾", "告訴"], ["話畀", "告訴"], ["講者話", "講者說"], ["字幕話", "字幕說"], ["產品話", "產品說"], ["幫手保護", "協助保護"], ["開啟先會", "開啟才會"], ["小測，先會", "小測，才會"], ["用完先洗牌", "用完才洗牌"], ["對齊先有", "對齊才有"], ["關係先有", "關係才有"], ["見到先算", "見到才算"], ["概念先算", "概念才算"], ["追溯先算", "追溯才算"], ["事故先令", "事故才令"], ["命名先減少", "命名才減少"], ["職責先係", "職責才是"], ["一致先係", "一致才是"], ["負載先係", "負載才是"], ["來源先係", "來源才是"], ["結構先要", "結構才要"], ["選擇先影響", "選擇才影響"], ["表先方便", "表才方便"], ["AI 先可以", "AI 才可以"], ["量度，先知道", "量度，才知道"], ["AI 先答得準", "AI 才答得準"], ["分析先查到", "分析才查到"], ["技能印先交付", "技能印才交付"], ["用途先建", "用途才建"], ["探索完先定", "探索完才定"], ["獨立先複製", "獨立才複製"], ["Barbara Andrews，佢", "Barbara Andrews，她"], ["佢歡迎", "她歡迎"], ["佢預告", "她預告"], ["佢強調", "她強調"], ["佢返去講", "她回到"], ["喺佢嘅例子", "在她的例子"], ["佢總結", "她總結"], ["最後佢回顧", "最後她回顧"], ["佢提到", "她提到"], ["佢鼓勵", "她鼓勵"], ["邊兩", "哪兩"], ["邊三", "哪三"], ["邊組", "哪一組"], ["就得", "就可以"], ["人肉抄落 Excel", "人手抄到 Excel"], ["常見落地去", "常見落地到哪裡"], ["再落欄級", "再套用到欄級"], ["中招", "受影響"], ["只讀定要改", "只讀還是要改"], ["資料表定 OneLake", "資料表還是 OneLake"], ["加速定標準", "加速還是標準"], ["來源，定直接讀", "來源，還是直接讀"], ["DAX 定顯示時", "DAX 還是顯示時"], ["歷史定覆蓋", "歷史還是覆蓋"], ["控制，定由現有", "控制，還是由現有"], ["手動定由語意模型", "手動還是由語意模型"], ["引用，定再複製", "引用，還是再複製"], ["共讀」定「獨立", "共讀」還是「獨立"], ["引用定複製", "引用還是複製"], ["RLS 定 OLS", "RLS 還是 OLS"], ["定相反", "還是相反"], ["定先改主題色", "還是先改主題色"], ["定先量度", "還是先量度"], ["權限、定刪除", "權限、還是刪除"], ["bronze 定 gold", "bronze 還是 gold"], ["notebook 定 Dataflow", "notebook 還是 Dataflow"], ["角色定項目權限", "角色還是項目權限"], ["檔案定 T-SQL", "檔案還是 T-SQL"], ["notebook 定 T-SQL", "notebook 還是 T-SQL"], ["Type 1 定 Type", "Type 1 還是 Type"], ["隱式定明確", "隱式還是明確"], ["湖倉定倉庫", "湖倉還是倉庫"], ["湖定流", "湖還是流"], ["T-SQL、定即時事件", "T-SQL、還是即時事件"], ["一對多定多對多", "一對多還是多對多"], ["單向定雙向", "單向還是雙向"], ["關聯分析定 Spark", "關聯分析還是 Spark"], ["停低", "停下"], ["成個", "整個"], ["右邊掣", "右邊按鈕"], ["下面嘅掣", "下面的按鈕"], ["下面的掣", "下面的按鈕"], ["逐站行", "逐站前進"], ["一直行到", "一直走到"], ["，行到第", "，走到第"], ["行到呢站", "走到這一站"], ["行去", "走到"], ["直接行過去", "直接走過去"], ["擲骰行棋", "擲骰走棋"], ["親手行一次", "親手做一次"], ["入面", "裡面"], ["佢返去講", "她回到"], ["它回去講星型", "她回到星型"], ["轉去另一種", "轉為另一種"], ["會嘈", "會互相矛盾"], ["幾細粒度", "多細的粒度"], ["好重要", "很重要"], ["較啱", "較適合"], ["最啱", "最適合"], ["啱多步驟", "適合多步驟"], ["啱就保留", "正確就保留"], ["啱就留低", "正確就保留"], ["即刻", "立即"], ["差在？", "差別在哪裡？"], ["跟來源", "隨來源"], ["跟篩選", "隨篩選"], ["跟數據匯出", "隨數據匯出"], ["跟潮流", "跟隨潮流"], ["跟情境", "隨情境"], ["細部 RLS", "細節 RLS"], ["再深講", "再深入講解"], ["爛名", "名稱不當"], ["先有工作區先有項目", "先有工作區，才有項目"], ["按回它屬於", "按它屬於"], ["先過美化", "先於美化"], ["寫低", "寫下"], ["跟步驟", "按步驟"], ["最易混淆的位", "最易混淆之處"], ["存低的查詢", "已儲存的查詢"], ["模型好大", "模型很大"], ["令字典好大", "令字典很大"], ["簡單講：", "簡而言之："], ["幾時用", "何時用"], ["路線幾時不該", "路線何時不該"], ["叫你對號入座", "要求你對號入座"], ["就偏這裡", "就偏向這裡"], ["枱", "台"]];
+var CHARS = [["嘅", "的"], ["喺", "在"], ["咗", "了"], ["冇", "沒有"], ["啲", "一些"], ["睇", "看"], ["揀", "選"], ["嚟", "來"], ["畀", "給"], ["俾", "給"], ["搵", "找"], ["諗", "想"], ["啱", "對"], ["佢", "它"], ["咩", "甚麼"], ["嘢", "東西"], ["乜", "甚麼"], ["唔", "不"], ["嗰", "那"]];
+function rep(s,a,b){
+  var out="", i=0;
+  while(true){
+    var j=s.indexOf(a,i);
+    if(j<0){ out+=s.slice(i); break; }
+    var done=false, k=b.indexOf(a);
+    while(k>=0){
+      var st=j-k;
+      if(st>=0 && s.substr(st,b.length)===b){ done=true; break; }
+      k=b.indexOf(a,k+1);
+    }
+    out+=s.slice(i,j)+(done?a:b);
+    i=j+a.length;
+  }
+  return out;
+}
+function phrases(s){ for(var n=0;n<PHRASES.length;n++){ var a=PHRASES[n][0]; if(s.indexOf(a)>=0) s=rep(s,a,PHRASES[n][1]); } return s; }
+function once(s){
+  s=phrases(s);
+  s=s.replace(/(?<!關)係(?!數(?!據))/g,"是");
+  s=s.split("翻返").join("回");
+  for(var n=0;n<CHARS.length;n++){ if(s.indexOf(CHARS[n][0])>=0) s=s.split(CHARS[n][0]).join(CHARS[n][1]); }
+  s=s.replace(/呢(?=[\u4e00-\u9fff])/g,"這");
+  return s;
+}
+var KEEP_TONG=["同一","同時","不同","同事","同步","共同","相同","同樣","同比","等同","同義","同批"];
+function fixTong(s){
+  if(s.indexOf("同")<0) return s;
+  var out="";
+  for(var i=0;i<s.length;i++){
+    var ch=s.charAt(i);
+    if(ch==="同"){
+      var prev=i>0?s.charAt(i-1):"", nxt=i+1<s.length?s.charAt(i+1):"";
+      if(KEEP_TONG.indexOf(prev+"同")>=0 || (KEEP_TONG.indexOf("同"+nxt)>=0 && !(nxt==="時" && s.charAt(i+2)==="間"))){ out+=ch; continue; }
+      out+="與"; continue;
+    }
+    out+=ch;
+  }
+  return out;
+}
+var cache=Object.create(null), cacheN=0;
+S.toWritten=function(s){
+  if(s==null) return s;
+  s=String(s);
+  if(!/[\u4e00-\u9fff]/.test(s)) return s;
+  if(cache[s]!=null) return cache[s];
+  var prev=null, n=0, t=s;
+  while(prev!==t && n<5){ prev=t; t=once(t); n++; }
+  t=fixTong(t);
+  if(cacheN>20000){ cache=Object.create(null); cacheN=0; }
+  cache[s]=t; cacheN++;
+  return t;
+};
+S.writtenOn=function(){ return S.lang===S.WRITTEN_LANG; };
+function examId(){ return (S.pack && S.pack.examId) || S.examId || ""; }
+var SHARED="#topControls, .topbar-mobile, #drawTools, #toast, #playBanner, #trialBanner, #pageTabs, #pagePager, .sidebar .brand, #langSelect";
+var SHARED_PANELS="#panel-more, #panel-friends, #panel-tools";
+function inShared(el){
+  if(!el || !el.closest) return true;
+  if(el.closest(SHARED)) return true;
+  var toc=el.closest("#sideNav");
+  if(toc){ return !el.closest(".toc-path, .toc-mod, .toc-units"); }
+  if(el.closest(SHARED_PANELS)) return true;
+  if(el.matches && el.matches("section.panel > h2")) return true;
+  if(el.parentElement && el.parentElement.matches && el.parentElement.matches("section.panel > h2")) return true;
+  return false;
+}
+function eligible(node){
+  if(!S.writtenOn()) return false;
+  if(examId()==="DP-600") return true;
+  var el = node.nodeType===1 ? node : node.parentElement;
+  return inShared(el);
+}
+var textOrig = typeof WeakMap!=="undefined" ? new WeakMap() : null;
+var attrOrig = typeof WeakMap!=="undefined" ? new WeakMap() : null;
+var ATTRS=["placeholder","title","aria-label","alt"];
+function skipEl(el){
+  if(!el) return true;
+  var tag=el.nodeName;
+  if(tag==="SCRIPT"||tag==="STYLE"||tag==="TEXTAREA"||tag==="NOSCRIPT") return true;
+  if(el.isContentEditable) return true;
+  if(el.closest && el.closest("textarea, [contenteditable='true'], [contenteditable=''], .user-note, .note-text")) return true;
+  return false;
+}
+function fixText(node){
+  var p=node.parentElement;
+  if(skipEl(p)) return;
+  var cur=node.nodeValue;
+  var o=textOrig.get(node);
+  if(o==null){ o=cur; }
+  else if(cur!==o.orig && cur!==o.conv){ o=cur; }
+  var orig = (typeof o==="string") ? o : o.orig;
+  var want;
+  if(eligible(node) && /[\u4e00-\u9fff]/.test(orig)) want=S.toWritten(orig);
+  else want=orig;
+  textOrig.set(node,{orig:orig, conv:want});
+  if(cur!==want) node.nodeValue=want;
+}
+function fixAttrs(el){
+  if(!el || !el.hasAttribute) return;
+  if(el.nodeName==="SCRIPT"||el.nodeName==="STYLE") return;
+  var store=attrOrig.get(el);
+  for(var i=0;i<ATTRS.length;i++){
+    var a=ATTRS[i];
+    if(!el.hasAttribute(a)) continue;
+    var cur=el.getAttribute(a);
+    if(!store){ store={}; attrOrig.set(el,store); }
+    var o=store[a];
+    if(o==null) o={orig:cur, conv:cur};
+    else if(cur!==o.orig && cur!==o.conv) o={orig:cur, conv:cur};
+    var want=(eligible(el) && /[\u4e00-\u9fff]/.test(o.orig)) ? S.toWritten(o.orig) : o.orig;
+    o.conv=want; store[a]=o;
+    if(cur!==want) el.setAttribute(a,want);
+  }
+}
+var busy=false;
+S.applyWritten=function(root){
+  if(!document.body || busy) return;
+  busy=true;
+  try{
+    root=root||document.body;
+    if(root.nodeType===3){ fixText(root); return; }
+    if(root.nodeType===1) fixAttrs(root);
+    var w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT, null);
+    var n;
+    while((n=w.nextNode())){
+      if(n.nodeType===3) fixText(n);
+      else fixAttrs(n);
+    }
+    document.documentElement.classList.toggle("written-zh", S.writtenOn() && examId()==="DP-600");
+    document.documentElement.classList.toggle("written-zh-ui", S.writtenOn());
+  } finally { busy=false; }
+};
+function startObserver(){
+  if(!window.MutationObserver || S._writtenObs) return;
+  var pending=false;
+  function scheduleFull(){ if(pending) return; pending=true; setTimeout(function(){ pending=false; S.applyWritten(); },0); }
+  var obs=new MutationObserver(function(muts){
+    if(busy) return;
+    scheduleFull();
+    busy=true;
+    try{
+      for(var i=0;i<muts.length;i++){
+        var m=muts[i];
+        if(m.type==="characterData") fixText(m.target);
+        else if(m.type==="attributes") fixAttrs(m.target);
+        else if(m.type==="childList"){
+          for(var j=0;j<m.addedNodes.length;j++){
+            var nd=m.addedNodes[j];
+            if(nd.nodeType===3) fixText(nd);
+            else if(nd.nodeType===1){
+              fixAttrs(nd);
+              var w=document.createTreeWalker(nd, NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT, null), x;
+              while((x=w.nextNode())){ if(x.nodeType===3) fixText(x); else fixAttrs(x); }
+            }
+          }
+        }
+      }
+      document.documentElement.classList.toggle("written-zh", S.writtenOn() && examId()==="DP-600");
+      document.documentElement.classList.toggle("written-zh-ui", S.writtenOn());
+    } finally { busy=false; }
+  });
+  obs.observe(document.body,{subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS});
+  S._writtenObs=obs;
+}
+/* canvas 文字（交付航線標籤、立體世界地名） */
+if(window.CanvasRenderingContext2D){
+  var proto=CanvasRenderingContext2D.prototype;
+  ["fillText","strokeText"].forEach(function(fn){
+    var orig=proto[fn];
+    if(!orig || orig._written) return;
+    var wrapped=function(text){
+      if(S.writtenOn() && examId()==="DP-600" && typeof text==="string"){ arguments[0]=S.toWritten(text); }
+      return orig.apply(this, arguments);
+    };
+    wrapped._written=true;
+    proto[fn]=wrapped;
+  });
+}
+if(window.prompt){
+  var op=window.prompt;
+  window.prompt=function(msg, def){ if(S.writtenOn() && typeof msg==="string") msg=S.toWritten(msg); return op.call(window, msg, def); };
+}
+function hook(){
+  startObserver();
+  S.applyWritten();
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(hook,0); });
+else setTimeout(hook,0);
 })(window.StudyShell);
 
 </script>
