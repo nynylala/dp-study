@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DP-600 自擬模擬試題</title>
+<style>
+  :root {
+    --blue: #0b6bcb;
+    --blue-soft: #e8f2fc;
+    --green: #0f8a5f;
+    --green-soft: #e7f6ef;
+    --orange: #d97706;
+    --orange-soft: #fff4e5;
+    --purple: #6d4aff;
+    --ink: #1c2834;
+    --muted: #5c6b7a;
+    --line: #e4ebf3;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background-color: #f4f7fb;
+    background-image: radial-gradient(#d3deea 1.1px, transparent 1.1px);
+    background-size: 18px 18px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 22px 18px 48px; }
+  .topnote { color: #8a97a6; font-size: 14px; margin: 0 0 10px 4px; }
+  header.hero {
+    background: rgba(255,255,255,.92);
+    border: 1px solid #e7eef6;
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: flex-start;
+    box-shadow: 0 1px 2px rgba(20,40,70,.04);
+  }
+  .brand { display: flex; gap: 14px; align-items: flex-start; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: var(--blue); color: white;
+    display: grid; place-items: center; flex: 0 0 auto;
+    font-weight: 700; font-size: 18px;
+  }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; }
+  .sub { color: #3d6f9e; margin: 0 0 4px; font-size: 15px; }
+  .desc { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.55; max-width: 720px; }
+  .langs {
+    display: flex; align-items: center; gap: 4px;
+    background: #f3f6fa; border: 1px solid #e3ebf3;
+    border-radius: 999px; padding: 4px; flex: 0 0 auto;
+  }
+  .langs button {
+    border: 0; background: transparent; color: #5d6d7c;
+    border-radius: 999px; padding: 7px 12px; cursor: pointer; font-size: 14px;
+  }
+  .langs button.active { background: white; color: var(--blue); font-weight: 700; box-shadow: 0 1px 2px rgba(20,40,70,.08); }
+  .globe { color: #7b8b9a; padding: 0 6px; }
+  .note {
+    margin: 16px 0 0;
+    background: #fffbeb;
+    border: 1px solid #f3e2b8;
+    color: #7a5b16;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid #e6eef6;
+    border-radius: 16px;
+    padding: 20px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    min-height: 280px;
+    box-shadow: 0 1px 2px rgba(20,40,70,.04);
+  }
+  .card.orange { border-color: #f0d7a8; }
+  .icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: grid; place-items: center; margin-bottom: 16px;
+    font-size: 20px;
+  }
+  .icon.blue { background: var(--blue-soft); color: var(--blue); }
+  .icon.green { background: var(--green-soft); color: var(--green); }
+  .icon.orange { background: var(--orange-soft); color: var(--orange); }
+  .icon.purple { background: #f0ecff; color: var(--purple); }
+  .icon.teal { background: #e7f7f7; color: #0f766e; }
+  .card h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+  .card .zhsub { margin: 4px 0 10px; color: #4d7ea8; font-size: 15px; }
+  .card p { margin: 0; color: #4d5c6b; line-height: 1.55; font-size: 14.5px; }
+  .meta {
+    display: flex; justify-content: space-between; gap: 8px;
+    margin-top: auto; padding-top: 16px; color: #5c6b7a; font-size: 14px;
+  }
+  .btn {
+    margin-top: 12px; border: 0; border-radius: 10px; color: white;
+    padding: 12px 14px; font-size: 16px; font-weight: 650; cursor: pointer;
+    width: 100%;
+  }
+  .btn.blue { background: var(--blue); }
+  .btn.green { background: var(--green); }
+  .btn.orange { background: #e07b12; }
+  .btn.purple { background: var(--purple); }
+  .btn.teal { background: #0f766e; }
+  .btn.ghost { background: white; color: #234; border: 1px solid #d5e0ea; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  select {
+    width: 100%; margin-top: 12px; padding: 10px 12px;
+    border-radius: 10px; border: 1px solid #d5e0ea; background: white; font-size: 14px;
+  }
+  .quiz { margin-top: 18px; }
+  .bar {
+    display: flex; justify-content: space-between; gap: 10px; align-items: center;
+    background: white; border: 1px solid #e6eef6; border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .bar strong { font-size: 16px; }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--blue); }
+  .qcard {
+    background: white; border: 1px solid #e6eef6; border-radius: 16px; padding: 18px;
+  }
+  .qmeta { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .stem { font-size: 18px; line-height: 1.55; margin: 0 0 8px; }
+  .stem.second { color: #345; font-size: 17px; }
+  .opts { display: grid; gap: 10px; margin-top: 14px; }
+  .opt {
+    text-align: left; background: #f8fbfe; border: 1px solid #dce6f0;
+    border-radius: 12px; padding: 12px 14px; cursor: pointer; font-size: 15.5px;
+    line-height: 1.45; color: var(--ink);
+  }
+  .opt .letter { font-weight: 700; margin-right: 8px; color: #3d6f9e; }
+  .opt.selected { border-color: var(--blue); background: #eef6ff; }
+  .opt.right { border-color: #0f8a5f; background: #eaf8f1; }
+  .opt.bad { border-color: #d14343; background: #fff1f1; }
+  .opt:disabled { cursor: default; }
+  .explain {
+    margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px;
+  }
+  .explain h3 { margin: 0 0 8px; font-size: 17px; }
+  .explain p, .explain li { line-height: 1.55; font-size: 15px; }
+  .ok { color: #0f6b48; }
+  .badtext { color: #a13232; }
+  .src a { color: var(--blue); word-break: break-all; }
+  .navrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .navrow .btn { width: auto; min-width: 120px; margin-top: 0; }
+  .palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .palette button {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid #d5e0ea;
+    background: white; cursor: pointer;
+  }
+  .palette button.answered { background: #e8f2fc; border-color: #9ec4ea; }
+  .palette button.current { outline: 2px solid var(--blue); }
+  .palette button.miss { background: #fff1f1; border-color: #e3a0a0; }
+  .palette button.hit { background: #eaf8f1; border-color: #8dceb0; }
+  .result {
+    background: white; border: 1px solid #e6eef6; border-radius: 16px; padding: 20px; margin-top: 16px;
+  }
+  .score { font-size: 32px; font-weight: 750; margin: 6px 0; }
+  .hidden { display: none !important; }
+  footer { margin-top: 22px; color: #7b8b9a; font-size: 13px; line-height: 1.5; }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    header.hero { flex-direction: column; }
+    h1 { font-size: 22px; }
+    .card { min-height: 0; }
+    .langs { align-self: stretch; justify-content: center; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="topnote" id="topnote">DP-600 自擬模擬試題</p>
+    <header class="hero">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">▣</div>
+        <div>
+          <h1 id="title">Microsoft DP-600 自擬模擬試題</h1>
+          <p class="sub" id="subtitle">Microsoft DP-600 自擬模擬試題系統</p>
+          <p class="desc" id="herodesc"></p>
+        </div>
+      </div>
+      <div class="langs" role="group" aria-label="Language">
+        <span class="globe" aria-hidden="true">◎</span>
+        <button type="button" data-lang="en" id="lang-en">EN</button>
+        <button type="button" data-lang="both" id="lang-both">EN + 書面語繁體</button>
+        <button type="button" data-lang="zh" id="lang-zh">書面語繁體</button>
+      </div>
+    </header>
+
+    <div id="home">
+      <div class="note" id="homeNote"></div>
+      <div class="grid">
+        <article class="card">
+          <div class="icon blue">◷</div>
+          <h2 id="m1t"></h2>
+          <p class="zhsub" id="m1s"></p>
+          <p id="m1d"></p>
+          <div class="meta"><span id="m1q"></span><span id="m1p"></span></div>
+          <button class="btn blue" id="startMock" type="button"></button>
+        </article>
+        <article class="card">
+          <div class="icon green">▤</div>
+          <h2 id="m2t"></h2>
+          <p class="zhsub" id="m2s"></p>
+          <p id="m2d"></p>
+          <label class="zhsub" for="topicSelect" id="topicLabel" style="margin-top:12px"></label>
+          <select id="topicSelect"></select>
+          <div class="meta"><span id="m2q"></span><span id="m2p"></span></div>
+          <button class="btn green" id="startTopic" type="button"></button>
+        </article>
+        <article class="card orange">
+          <div class="icon orange">!</div>
+          <h2 id="m3t"></h2>
+          <p class="zhsub" id="m3s"></p>
+          <p id="m3d"></p>
+          <div class="meta"><span id="m3q"></span><span id="m3p"></span></div>
+          <button class="btn orange" id="startWrong" type="button"></button>
+        </article>
+        <article class="card">
+          <div class="icon purple">→</div>
+          <h2 id="m4t"></h2>
+          <p class="zhsub" id="m4s"></p>
+          <p id="m4d"></p>
+          <div class="meta"><span id="m4q"></span><span id="m4p"></span></div>
+          <button class="btn purple" id="startSeq" type="button"></button>
+        </article>
+        <article class="card">
+          <div class="icon teal">⇄</div>
+          <h2 id="m5t"></h2>
+          <p class="zhsub" id="m5s"></p>
+          <p id="m5d"></p>
+          <div class="meta"><span id="m5q"></span><span id="m5p"></span></div>
+          <button class="btn teal" id="startRand" type="button"></button>
+        </article>
+      </div>
+    </div>
+
+    <section id="quiz" class="quiz hidden" aria-live="polite"></section>
+    <footer id="foot"></footer>
+  </div>
+<script>
+const QUESTIONS = [{"id":"M1","domain":"maintain","en":"A finance analyst must query a warehouse with T-SQL. The analyst must not create or modify items. Which workspace role is the least privileged role that still allows this T-SQL read?","zh":"一位財務分析師需要用 T-SQL 查詢倉儲，而且不得建立或修改項目。哪一個工作區角色是仍允許這種 T-SQL 讀取、且權限最低的角色？","options":[{"en":"Admin","zh":"系統管理員（Admin）"},{"en":"Member","zh":"成員（Member）"},{"en":"Contributor","zh":"參與者（Contributor）"},{"en":"Viewer","zh":"檢視者（Viewer）"}],"answer":3,"correctEn":"Viewer can connect to the SQL analytics endpoint of a lakehouse or a warehouse, and can read lakehouse and warehouse data with T-SQL through the TDS endpoint. Viewer cannot write or delete warehouse schema or data.","correctZh":"檢視者可以連線到湖倉或倉儲的 SQL 分析端點，並可透過 TDS 端點以 T-SQL 讀取湖倉和倉儲資料。檢視者不能寫入或刪除倉儲的結構描述或資料。","wrongEn":["Admin can read, but can also update or delete the workspace and manage people, including other admins. It is more than the least privilege needed for a T-SQL read.","Member can read, but can also modify content and add members or others with lower permissions. It is not the least privileged role for read-only T-SQL.","Contributor can read, but can also create or modify warehouse items and write data. It is not read-only.",""],"wrongZh":["系統管理員可以讀取，但也可以更新或刪除工作區，並管理人員（包括其他系統管理員）。這超過唯讀 T-SQL 所需的最低權限。","成員可以讀取，但也可以修改內容，並新增成員或權限較低的其他人。這不是唯讀 T-SQL 的最低權限角色。","參與者可以讀取，但也可以建立或修改倉儲項目並寫入資料。這不是唯讀角色。",""],"sourceTitle":"Roles in workspaces in Microsoft Fabric","sourceUrl":"https://learn.microsoft.com/en-us/fabric/get-started/roles-workspaces"},{"id":"M2","domain":"maintain","en":"A workspace must be connected to a Git repository for version control. Which workspace role is required to connect the workspace to Git?","zh":"某個工作區必須連線到 Git 存放庫以進行版本控制。要把工作區連線到 Git，需要哪一個工作區角色？","options":[{"en":"Admin","zh":"系統管理員（Admin）"},{"en":"Member","zh":"成員（Member）"},{"en":"Contributor","zh":"參與者（Contributor）"},{"en":"Viewer","zh":"檢視者（Viewer）"}],"answer":0,"correctEn":"The workspace role table lists connecting a workspace to a Git repository for Admin only. Member, Contributor, and Viewer do not have this capability.","correctZh":"工作區角色表把「將工作區連線到 Git 存放庫」只列給系統管理員。成員、參與者和檢視者沒有這項能力。","wrongEn":["","Member can add members and modify content, but cannot connect the workspace to a Git repository.","Contributor can create and modify items, but cannot connect the workspace to a Git repository.","Viewer can view content, but cannot connect the workspace to a Git repository."],"wrongZh":["","成員可以新增成員並修改內容，但不能把工作區連線到 Git 存放庫。","參與者可以建立和修改項目，但不能把工作區連線到 Git 存放庫。","檢視者可以檢視內容，但不能把工作區連線到 Git 存放庫。"],"sourceTitle":"Roles in workspaces in Microsoft Fabric","sourceUrl":"https://learn.microsoft.com/en-us/fabric/get-started/roles-workspaces"},{"id":"M3","domain":"maintain","en":"A colleague who is not in a workspace needs to read one lakehouse. The colleague must not become a workspace member and must not modify the data. What does sharing that lakehouse grant?","zh":"一位不在工作區內的同事需要讀取某一個湖倉。這位同事不應成為工作區成員，也不應修改資料。共用該湖倉會授予什麼？","options":[{"en":"Workspace Contributor access to every item in the workspace","zh":"對工作區內所有項目的參與者權限"},{"en":"Read access to that lakehouse, without workspace membership or write permission","zh":"對該湖倉的讀取權限，但不授予工作區成員身分或寫入權限"},{"en":"Write permission so the colleague can update lakehouse tables","zh":"寫入權限，讓同事可以更新湖倉資料表"},{"en":"Admin permission on the workspace","zh":"工作區的系統管理員權限"}],"answer":1,"correctEn":"Sharing a lakehouse grants access to that lakehouse without giving access to the workspace and the rest of its items. Sharing grants read access only. It does not grant workspace membership or write permissions.","correctZh":"共用湖倉會授予對該湖倉的存取，但不會授予對工作區及其餘項目的存取。共用只授予讀取權限，不會授予工作區成員身分或寫入權限。","wrongEn":["Sharing an item does not assign a workspace role, and it does not open every item in the workspace.","","Lakehouse sharing does not provide write permissions. Shared users can read data, but cannot modify it.","Sharing does not make the recipient a workspace admin."],"wrongZh":["共用項目不會指派工作區角色，也不會開放工作區內的所有項目。","","共用湖倉不會提供寫入權限。被共用的使用者可以讀取資料，但不能修改資料。","共用不會讓接收者成為工作區系統管理員。"],"sourceTitle":"How lakehouse sharing works","sourceUrl":"https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sharing"},{"id":"M4","domain":"maintain","en":"An organization wants a badge that means an authorized reviewer has confirmed an item meets the organization's quality standards and can be treated as reliable and authoritative. Which endorsement badge is this?","zh":"組織希望用一個徽章表示：獲授權的審閱者已確認某項目符合組織的品質標準，並可視為可靠且具權威性。這是哪一種背書徽章？","options":[{"en":"Promoted","zh":"已推廣（Promoted）"},{"en":"Certified","zh":"已認證（Certified）"},{"en":"Master data","zh":"主要資料（Master data）"},{"en":"Sensitivity label","zh":"敏感度標籤"}],"answer":1,"correctEn":"Certified means an organization-authorized reviewer has certified that the item meets the organization's quality standards, can be regarded as reliable and authoritative, and is ready for use across the organization. Only users specified by a Fabric administrator can certify items.","correctZh":"「已認證」表示組織授權的審閱者已認證該項目符合組織品質標準，可視為可靠且具權威性，並可供全組織使用。只有 Fabric 系統管理員指定的使用者可以認證項目。","wrongEn":["Promoted means the item creators think the item is ready for sharing and reuse. Any user with write permissions on the item can promote it. It is not the authorized-reviewer badge.","","Master data means the data in the item is a core organizational source, often a single source of truth such as product codes or customer lists. It is not the quality-certification badge.","A sensitivity label classifies and protects sensitive content. It is not an endorsement badge."],"wrongZh":["「已推廣」表示項目建立者認為該項目已可共用和重複使用。對該項目有寫入權限的使用者都可以推廣它。這不是授權審閱者的徽章。","","「主要資料」表示該項目中的資料是組織的核心來源，常用來表示產品代碼或客戶清單這類單一事實來源。這不是品質認證徽章。","敏感度標籤用來分類和保護敏感內容，不是背書徽章。"],"sourceTitle":"Endorsement overview","sourceUrl":"https://learn.microsoft.com/en-us/fabric/governance/endorsement-overview"},{"id":"M5","domain":"maintain","en":"You are designing a Fabric deployment pipeline. How many stages can a deployment pipeline contain?","zh":"你正在設計 Fabric 部署管線。一個部署管線可以包含多少個階段？","options":[{"en":"Exactly three stages, and the number cannot be changed","zh":"固定三個階段，而且不能更改"},{"en":"From two to 10 stages","zh":"二至十個階段"},{"en":"Only one stage","zh":"只能有一個階段"},{"en":"Any number of stages, with no upper limit","zh":"階段數量沒有上限"}],"answer":1,"correctEn":"You decide how many stages a deployment pipeline has. There can be anywhere from two to 10 stages. A new pipeline starts with three typical stages, but stages can be added, deleted, or renamed.","correctZh":"部署管線的階段數量由你決定，可以是二至十個階段。新建管線預設有三個常見階段，但可以新增、刪除或重新命名階段。","wrongEn":["Three is only the default starting point. The number of stages can be changed.","","A deployment pipeline needs at least two stages.","The documented range is two to 10 stages, not unlimited."],"wrongZh":["三個只是預設的起始階段數，階段數量可以更改。","","部署管線至少需要兩個階段。","文件記載的範圍是二至十個階段，並非沒有上限。"],"sourceTitle":"Introduction to deployment pipelines","sourceUrl":"https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines"},{"id":"M6","domain":"maintain","en":"You plan to change a lakehouse and need to see downstream reports in other workspaces that depend on it. Lineage view does not show downstream items in different workspaces. What should you open?","zh":"你準備修改一個湖倉，並需要查看其他工作區中依賴它的下游報表。譜系檢視不會顯示其他工作區的下游項目。你應該開啟什麼？","options":[{"en":"Impact analysis for the lakehouse","zh":"該湖倉的影響分析"},{"en":"The workspace lineage view only","zh":"只開啟工作區譜系檢視"},{"en":"A sensitivity label","zh":"敏感度標籤"},{"en":"The endorsement settings","zh":"背書設定"}],"answer":0,"correctEn":"Impact analysis shows the workspaces and Fabric items that might be affected by a change, including downstream dependencies. Lineage view does not show downstream items in different workspaces; to explore those, open the item's impact analysis.","correctZh":"影響分析會顯示可能受變更影響的工作區和 Fabric 項目，包括下游相依項目。譜系檢視不會顯示其他工作區的下游項目；若要查看這些項目，應開啟該項目的影響分析。","wrongEn":["","Lineage view shows items in the workspace and upstream connections outside the workspace one level up. It does not show downstream items in different workspaces.","A sensitivity label classifies and protects content. It does not list downstream dependencies.","Endorsement marks quality or master data. It does not analyze downstream impact."],"wrongZh":["","譜系檢視顯示工作區內的項目，以及工作區外向上一層的上游連線。它不會顯示其他工作區的下游項目。","敏感度標籤用來分類和保護內容，不會列出下游相依項目。","背書用來標示品質或主要資料，不會分析下游影響。"],"sourceTitle":"Impact analysis","sourceUrl":"https://learn.microsoft.com/en-us/fabric/governance/impact-analysis"},{"id":"M7","domain":"maintain","en":"A Power BI report has a sensitivity label. A user exports the report to Excel. What happens to the label?","zh":"一份 Power BI 報表已套用敏感度標籤。使用者把報表匯出到 Excel。標籤會怎樣？","options":[{"en":"The label is removed because exported files cannot carry labels","zh":"標籤會被移除，因為匯出的檔案不能帶有標籤"},{"en":"Power BI applies the label to the exported file and protects it according to the label's file encryption settings","zh":"Power BI 會把標籤套用到匯出的檔案，並依標籤的檔案加密設定加以保護"},{"en":"The export converts the label into a workspace Viewer role","zh":"匯出會把標籤轉換成工作區檢視者角色"},{"en":"The label is replaced by a Promoted endorsement","zh":"標籤會被換成「已推廣」背書"}],"answer":1,"correctEn":"When labeled data leaves Power BI through export to Excel, PowerPoint, PDF, or .pbix, Power BI automatically applies the label to the exported file and protects it according to the label's file encryption settings.","correctZh":"當已加上標籤的資料透過匯出到 Excel、PowerPoint、PDF 或 .pbix 而離開 Power BI 時，Power BI 會自動把標籤套用到匯出的檔案，並依該標籤的檔案加密設定加以保護。","wrongEn":["Exported supported files keep the sensitivity label. The label is not removed.","","A sensitivity label is not a workspace role.","Endorsement and sensitivity labels are different features. Export does not replace a label with an endorsement."],"wrongZh":["支援的匯出檔案會保留敏感度標籤，標籤不會被移除。","","敏感度標籤不是工作區角色。","背書和敏感度標籤是不同功能。匯出不會把標籤換成背書。"],"sourceTitle":"Sensitivity labels in Power BI","sourceUrl":"https://learn.microsoft.com/en-us/power-bi/enterprise/service-security-sensitivity-label-overview"},{"id":"M8","domain":"maintain","en":"A semantic model uses row-level security. A user who is a workspace Contributor opens a report built on that model. Does row-level security filter the rows for this user?","zh":"一個語意模型使用資料列層級安全性。一位工作區參與者開啟以該模型建立的報表。資料列層級安全性會為這位使用者篩選資料列嗎？","options":[{"en":"Yes. Row-level security filters every workspace role, including Contributor.","zh":"會。資料列層級安全性會篩選所有工作區角色，包括參與者。"},{"en":"No. Row-level security restricts data only for users with Viewer permissions. It does not apply to Admin, Member, or Contributor.","zh":"不會。資料列層級安全性只限制具有檢視者權限的使用者，不適用於系統管理員、成員或參與者。"},{"en":"Yes, but only if the Contributor is outside the workspace.","zh":"會，但只有在參與者位於工作區之外時才會。"},{"en":"No, because row-level security can be defined only on a warehouse, not on a semantic model.","zh":"不會，因為資料列層級安全性只能定義在倉儲，不能定義在語意模型。"}],"answer":1,"correctEn":"Row-level security with Power BI restricts data access for specific users of a semantic model. It only restricts data access for users with Viewer permissions. It does not apply to workspace Admin, Member, or Contributor roles.","correctZh":"Power BI 的資料列層級安全性會限制特定使用者對語意模型的資料存取。它只限制具有檢視者權限的使用者，不適用於工作區的系統管理員、成員或參與者角色。","wrongEn":["Admin, Member, and Contributor are not restricted by semantic model row-level security.","","The rule depends on the workspace role, not on whether the person is outside the workspace. A Contributor is not filtered by this row-level security.","Row-level security can be defined in a Power BI semantic model by using roles and DAX filters. It is not limited to warehouses."],"wrongZh":["系統管理員、成員和參與者不受語意模型資料列層級安全性限制。","","這項規則取決於工作區角色，而不是該人員是否在工作區之外。參與者不會被這項資料列層級安全性篩選。","可以在 Power BI 語意模型中用角色和 DAX 篩選定義資料列層級安全性，並不限於倉儲。"],"sourceTitle":"Row-level security (RLS) with Power BI","sourceUrl":"https://learn.microsoft.com/en-us/power-bi/enterprise/service-admin-rls"},{"id":"P1","domain":"prepare","en":"A team must store and analyze streaming telemetry and IoT events, and query large volumes of time-based events quickly. Which Fabric data store is the documented fit?","zh":"團隊需要儲存並分析串流遙測和物聯網事件，並快速查詢大量以時間為基礎的事件。哪一個 Fabric 資料存放區符合文件所述的用途？","options":[{"en":"Eventhouse","zh":"事件存放區（Eventhouse）"},{"en":"SQL database in Fabric, as an OLTP store","zh":"Fabric 中的 SQL 資料庫，作為線上交易處理存放區"},{"en":"A Power BI dashboard","zh":"Power BI 儀表板"},{"en":"A deployment pipeline","zh":"部署管線"}],"answer":0,"correctEn":"Use an eventhouse for streaming event data and high-granularity interactive analytics. Eventhouses are designed for storing and analyzing streaming data, including telemetry, logs, time series, and IoT data.","correctZh":"串流事件資料和高細緻度的互動式分析應使用事件存放區。事件存放區專為儲存和分析串流資料而設計，包括遙測、記錄、時間序列和物聯網資料。","wrongEn":["","SQL database in Fabric is for operational transactional (OLTP) workloads or normalized databases, not the preferred store for streaming event analytics.","A dashboard displays visuals. It is not a data store for ingesting streaming events.","A deployment pipeline manages content lifecycle across stages. It does not store event data."],"wrongZh":["","Fabric 中的 SQL 資料庫用於作業交易（OLTP）工作負載或正規化資料庫，不是串流事件分析的首選存放區。","儀表板用來顯示視覺效果，不是用來擷取串流事件的資料存放區。","部署管線用來管理各階段的內容生命週期，不會儲存事件資料。"],"sourceTitle":"Microsoft Fabric decision guide: choose a data store","sourceUrl":"https://learn.microsoft.com/en-us/fabric/get-started/decision-guide-warehouse-lakehouse"},{"id":"P2","domain":"prepare","en":"A SQL-first team needs dimensional modeling and full multi-table ACID transaction support. The lakehouse comparison says lakehouses do not support multi-table transactions. Which item should they choose?","zh":"一個以 SQL 為主的團隊需要維度模型，以及完整的多資料表 ACID 交易支援。湖倉比較表指出湖倉不支援多資料表交易。他們應選擇哪一個項目？","options":[{"en":"Lakehouse","zh":"湖倉"},{"en":"Warehouse","zh":"倉儲"},{"en":"Eventhouse","zh":"事件存放區"},{"en":"A Power BI template (.pbit)","zh":"Power BI 範本（.pbit）"}],"answer":1,"correctEn":"The lakehouse comparison lists multi-table transactions as No for a lakehouse and Yes for a warehouse. A warehouse is best for BI reporting, dimensional modeling, and SQL-first teams, and it supports full multi-table ACID transactions.","correctZh":"湖倉比較表把多資料表交易列為湖倉「否」、倉儲「是」。倉儲適合商業智慧報表、維度模型和以 SQL 為主的團隊，並支援完整的多資料表 ACID 交易。","wrongEn":["A lakehouse is best for data engineering, data science, and medallion architectures, and it does not support multi-table transactions.","","An eventhouse is for streaming and time-based event analytics, not multi-table warehouse transactions.","A .pbit file is a report template. It is not a data store."],"wrongZh":["湖倉適合資料工程、資料科學和獎章架構，而且不支援多資料表交易。","","事件存放區用於串流和以時間為基礎的事件分析，不是多資料表倉儲交易。",".pbit 是報表範本，不是資料存放區。"],"sourceTitle":"What is a lakehouse in Microsoft Fabric?","sourceUrl":"https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview"},{"id":"P3","domain":"prepare","en":"You open the SQL analytics endpoint of a lakehouse and want to insert new rows into a Delta table. What is true?","zh":"你開啟湖倉的 SQL 分析端點，並想把新資料列插入 Delta 資料表。下列哪一項正確？","options":[{"en":"The SQL analytics endpoint can insert, update, and delete data.","zh":"SQL 分析端點可以插入、更新和刪除資料。"},{"en":"The SQL analytics endpoint is read-only for data changes. To modify data, use Apache Spark in the lakehouse.","zh":"SQL 分析端點不能變更資料，屬於唯讀。若要修改資料，應在湖倉使用 Apache Spark。"},{"en":"The SQL analytics endpoint can change data only if you use a deployment pipeline.","zh":"只有使用部署管線時，SQL 分析端點才能變更資料。"},{"en":"The SQL analytics endpoint stores data outside OneLake, so inserts are written to a separate copy.","zh":"SQL 分析端點把資料存在 OneLake 之外，因此插入會寫入另一份副本。"}],"answer":1,"correctEn":"The SQL analytics endpoint operates in read-only mode over Delta tables. You cannot insert, update, or delete data through it. To modify data, switch to the lakehouse and use Apache Spark. You can still query tables and create views, functions, and stored procedures.","correctZh":"SQL 分析端點對 Delta 資料表以唯讀模式運作，不能透過它插入、更新或刪除資料。若要修改資料，應切換到湖倉並使用 Apache Spark。你仍可以查詢資料表，並建立檢視、函數和預存程序。","wrongEn":["Insert, update, and delete are not supported through the SQL analytics endpoint.","","A deployment pipeline does not turn the SQL analytics endpoint into a writable engine.","The endpoint queries Delta tables in the lakehouse. It is not a separate writable copy."],"wrongZh":["SQL 分析端點不支援插入、更新和刪除。","","部署管線不會讓 SQL 分析端點變成可寫入的引擎。","該端點查詢的是湖倉中的 Delta 資料表，不是另一份可寫入的副本。"],"sourceTitle":"What is the SQL analytics endpoint for a lakehouse?","sourceUrl":"https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint"},{"id":"P4","domain":"prepare","en":"A lakehouse shortcut points to a Delta table in another location. You delete the shortcut. What happens to the target data?","zh":"湖倉中的捷徑指向另一個位置的 Delta 資料表。你刪除這個捷徑。目標資料會怎樣？","options":[{"en":"The target data is deleted together with the shortcut.","zh":"目標資料會和捷徑一起被刪除。"},{"en":"The target remains unaffected. A shortcut is independent of its target.","zh":"目標不受影響。捷徑獨立於它的目標。"},{"en":"The target is copied into the lakehouse before the shortcut is removed.","zh":"在移除捷徑之前，目標會先複製到湖倉。"},{"en":"The target becomes a warehouse table.","zh":"目標會變成倉儲資料表。"}],"answer":1,"correctEn":"Shortcuts behave like symbolic links. They are independent objects from the target. If you delete a shortcut, the target remains unaffected. If you move, rename, or delete a target path, the shortcut can break.","correctZh":"捷徑的行為類似符號連結，是獨立於目標的物件。如果刪除捷徑，目標不受影響。如果移動、重新命名或刪除目標路徑，捷徑可能會失效。","wrongEn":["Deleting a shortcut does not delete the target.","","Shortcuts point to other storage locations and do not copy the target when the shortcut is deleted.","Deleting a shortcut does not convert the target into a warehouse."],"wrongZh":["刪除捷徑不會刪除目標。","","捷徑指向其他儲存位置，刪除捷徑時不會複製目標。","刪除捷徑不會把目標轉換成倉儲。"],"sourceTitle":"OneLake shortcuts","sourceUrl":"https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"},{"id":"P5","domain":"prepare","en":"In a star schema, which table stores observations or events, such as sales orders, together with dimension key columns?","zh":"在星狀結構描述中，哪一種資料表儲存觀察或事件（例如銷售訂單），並包含維度索引鍵欄？","options":[{"en":"A dimension table","zh":"維度資料表"},{"en":"A fact table","zh":"事實資料表"},{"en":"A deployment pipeline","zh":"部署管線"},{"en":"A sensitivity label","zh":"敏感度標籤"}],"answer":1,"correctEn":"Fact tables store observations or events, such as sales orders, stock balances, or exchange rates. A fact table contains dimension key columns that relate to dimension tables, and numeric measures.","correctZh":"事實資料表儲存觀察或事件，例如銷售訂單、庫存餘額或匯率。事實資料表包含關聯到維度資料表的維度索引鍵欄，以及數值量值。","wrongEn":["Dimension tables describe business entities such as products, people, places, and time. They support filtering and grouping, but they are not the event store.","","A deployment pipeline is a lifecycle tool, not a star schema table.","A sensitivity label is an information protection setting, not a table type."],"wrongZh":["維度資料表描述產品、人員、地點和時間等業務實體，用來支援篩選和分組，但不是事件的儲存位置。","","部署管線是生命週期工具，不是星狀結構描述的資料表。","敏感度標籤是資訊保護設定，不是資料表類型。"],"sourceTitle":"Understand star schema and the importance for Power BI","sourceUrl":"https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"},{"id":"P6","domain":"prepare","en":"You want a low-code Power Query experience that can write prepared data to more than one output destination, and that can work with pipelines. Which item matches this description?","zh":"你需要低程式碼的 Power Query 體驗，能把準備好的資料寫入多個輸出目的地，並且能與管線搭配使用。哪一個項目符合這個描述？","options":[{"en":"Dataflow Gen2","zh":"資料流程 Gen2"},{"en":"Dataflow Gen1, because only Gen1 supports multiple output destinations","zh":"資料流程 Gen1，因為只有 Gen1 支援多個輸出目的地"},{"en":"A workspace Viewer role","zh":"工作區檢視者角色"},{"en":"Object-level security","zh":"物件層級安全性"}],"answer":0,"correctEn":"Dataflow Gen2 uses Power Query and supports multiple output destinations. It also works with pipelines. The feature comparison marks multiple output destinations and pipeline support for Dataflow Gen2.","correctZh":"資料流程 Gen2 使用 Power Query，支援多個輸出目的地，也可以與管線搭配使用。功能比較表把多個輸出目的地和管線支援標示給資料流程 Gen2。","wrongEn":["","Multiple output destinations are listed for Dataflow Gen2, not as a Gen1-only feature.","A Viewer role controls access. It does not prepare or write data.","Object-level security restricts tables or columns. It does not transform data into destinations."],"wrongZh":["","多個輸出目的地列在資料流程 Gen2，不是 Gen1 獨有的功能。","檢視者角色用來控制存取，不會準備或寫入資料。","物件層級安全性用來限制資料表或資料行，不會把資料轉換並寫入目的地。"],"sourceTitle":"What is Dataflow Gen2?","sourceUrl":"https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-overview"},{"id":"P7","domain":"prepare","en":"An analyst wants to select, filter, and aggregate warehouse data without writing T-SQL, by dragging tables onto a canvas. Which tool provides this no-code experience?","zh":"分析師想在不撰寫 T-SQL 的情況下，把資料表拖曳到畫布上，以選取、篩選和彙總倉儲資料。哪一個工具提供這種無程式碼體驗？","options":[{"en":"The visual query editor","zh":"視覺化查詢編輯器"},{"en":"Git integration","zh":"Git 整合"},{"en":"A sensitivity label","zh":"敏感度標籤"},{"en":"The XMLA endpoint","zh":"XMLA 端點"}],"answer":0,"correctEn":"The visual query editor provides a no-code experience to create queries. You drag tables from the Object explorer onto the canvas and design the query visually. It is available for the SQL analytics endpoint, warehouse, and mirrored database.","correctZh":"視覺化查詢編輯器提供無程式碼的查詢建立體驗。你可以把物件總管中的資料表拖曳到畫布，並以視覺化方式設計查詢。它適用於 SQL 分析端點、倉儲和鏡像資料庫。","wrongEn":["","Git integration versions workspace items. It is not a query designer.","A sensitivity label classifies content. It does not query data.","The XMLA endpoint is for semantic model connectivity and management, not a no-code warehouse query canvas."],"wrongZh":["","Git 整合用來為工作區項目建立版本，不是查詢設計工具。","敏感度標籤用來分類內容，不會查詢資料。","XMLA 端點用於語意模型的連線和管理，不是倉儲的無程式碼查詢畫布。"],"sourceTitle":"Query using the visual query editor","sourceUrl":"https://learn.microsoft.com/en-us/fabric/data-warehouse/visual-query-editor"},{"id":"P8","domain":"prepare","en":"A SQL query must return each customer city only once, even if many rows share the same city. Which clause specifies that only unique rows appear in the result set?","zh":"一個 SQL 查詢必須讓每個客戶城市只出現一次，即使許多資料列的城市相同。哪一個子句指定結果集只出現唯一的資料列？","options":[{"en":"DISTINCT","zh":"DISTINCT"},{"en":"ORDER BY","zh":"ORDER BY"},{"en":"TOP without DISTINCT","zh":"不含 DISTINCT 的 TOP"},{"en":"A sensitivity label","zh":"敏感度標籤"}],"answer":0,"correctEn":"DISTINCT specifies that only unique rows can appear in the result set. Null values are considered equal for the purposes of DISTINCT.","correctZh":"DISTINCT 指定結果集只能出現唯一的資料列。就 DISTINCT 而言，NULL 值會被視為相等。","wrongEn":["","ORDER BY sorts rows. It does not remove duplicate values.","TOP limits how many rows are returned. It does not by itself remove duplicates.","A sensitivity label is not a SQL clause."],"wrongZh":["","ORDER BY 用來排序資料列，不會移除重複值。","TOP 限制傳回的資料列數量，本身不會移除重複值。","敏感度標籤不是 SQL 子句。"],"sourceTitle":"SELECT clause (Transact-SQL)","sourceUrl":"https://learn.microsoft.com/en-us/sql/t-sql/queries/select-clause-transact-sql"},{"id":"P9","domain":"prepare","en":"You need one result row for each product category, with an aggregation such as SUM for that category. Which SQL clause divides the result into groups?","zh":"你需要每個產品類別各有一列結果，並對該類別做 SUM 這類彙總。哪一個 SQL 子句會把結果分成群組？","options":[{"en":"GROUP BY","zh":"GROUP BY"},{"en":"ORDER BY","zh":"ORDER BY"},{"en":"DISTINCT only","zh":"只用 DISTINCT"},{"en":"A deployment rule","zh":"部署規則"}],"answer":0,"correctEn":"GROUP BY divides the query result into groups of rows, usually by performing one or more aggregations on each group. The SELECT statement returns one row for each group.","correctZh":"GROUP BY 會把查詢結果分成資料列群組，通常會對每個群組執行一個或多個彙總。SELECT 陳述式會為每個群組傳回一列。","wrongEn":["","ORDER BY sorts the result. It does not create aggregation groups.","DISTINCT returns unique rows, but it does not aggregate each group into one summarized row.","A deployment rule is a lifecycle setting, not a SQL grouping clause."],"wrongZh":["","ORDER BY 用來排序結果，不會建立彙總群組。","DISTINCT 會傳回唯一資料列，但不會把每個群組彙總成一列摘要。","部署規則是生命週期設定，不是 SQL 分組子句。"],"sourceTitle":"SELECT - GROUP BY clause (Transact-SQL)","sourceUrl":"https://learn.microsoft.com/en-us/sql/t-sql/queries/select-group-by-transact-sql"},{"id":"P10","domain":"prepare","en":"In KQL, you want to aggregate events and return one row for each distinct value of a grouping column. Which operator produces this aggregated table?","zh":"在 KQL 中，你要彙總事件，並為分組欄的每個相異值傳回一列。哪一個運算子會產生這個彙總資料表？","options":[{"en":"summarize","zh":"summarize"},{"en":"A workspace role assignment","zh":"工作區角色指派"},{"en":"COPY INTO","zh":"COPY INTO"},{"en":"A calculation group","zh":"計算群組"}],"answer":0,"correctEn":"The summarize operator produces a table that aggregates the content of the input table. With a by clause, input rows are arranged into groups, and the result has as many rows as there are distinct combinations of the by values.","correctZh":"summarize 運算子會產生彙總輸入資料表內容的資料表。使用 by 子句時，輸入資料列會依群組排列，結果的列數等於 by 值相異組合的數量。","wrongEn":["","A workspace role controls permissions. It does not aggregate KQL results.","COPY INTO ingests files into a warehouse. It is not a KQL aggregation operator.","A calculation group reuses DAX calculation items in a semantic model. It is not a KQL operator."],"wrongZh":["","工作區角色用來控制權限，不會彙總 KQL 結果。","COPY INTO 用來把檔案擷取到倉儲，不是 KQL 彙總運算子。","計算群組用來在語意模型中重複使用 DAX 計算項目，不是 KQL 運算子。"],"sourceTitle":"summarize operator","sourceUrl":"https://learn.microsoft.com/en-us/kusto/query/summarize-operator"},{"id":"P11","domain":"prepare","en":"A warehouse column stores dates as text, and you need to convert the column to a date data type in T-SQL. Which functions are used to convert an expression from one data type to another?","zh":"倉儲中有一個欄以文字儲存日期，你需要在 T-SQL 中把該欄轉換成日期資料類型。哪些函數用來把運算式從一種資料類型轉換成另一種？","options":[{"en":"CAST and CONVERT","zh":"CAST 和 CONVERT"},{"en":"GROUP BY and ORDER BY","zh":"GROUP BY 和 ORDER BY"},{"en":"summarize in KQL","zh":"KQL 的 summarize"},{"en":"A deployment pipeline stage","zh":"部署管線階段"}],"answer":0,"correctEn":"CAST and CONVERT convert an expression of one data type to another. They are the T-SQL functions for changing a column's data type in a query or transformation.","correctZh":"CAST 和 CONVERT 會把一種資料類型的運算式轉換成另一種資料類型。它們是在查詢或轉換中變更欄資料類型的 T-SQL 函數。","wrongEn":["","GROUP BY groups rows and ORDER BY sorts rows. Neither converts a data type.","summarize aggregates KQL results. It is not the T-SQL type-conversion function.","A pipeline stage moves content between environments. It does not convert column types."],"wrongZh":["","GROUP BY 用來分組資料列，ORDER BY 用來排序資料列。兩者都不會轉換資料類型。","summarize 用來彙總 KQL 結果，不是 T-SQL 的類型轉換函數。","管線階段用來在環境之間移動內容，不會轉換欄類型。"],"sourceTitle":"CAST and CONVERT (Transact-SQL)","sourceUrl":"https://learn.microsoft.com/en-us/sql/t-sql/functions/cast-and-convert-transact-sql"},{"id":"P12","domain":"prepare","en":"You need to load files from an external Azure storage account into a Fabric warehouse table with high throughput by using T-SQL. Which statement is the recommended primary way to ingest this data?","zh":"你需要用 T-SQL，以高輸送量把外部 Azure 儲存體帳戶中的檔案載入 Fabric 倉儲資料表。哪一個陳述式是擷取這類資料的建議主要方式？","options":[{"en":"COPY INTO","zh":"COPY INTO"},{"en":"A KQL summarize query","zh":"KQL summarize 查詢"},{"en":"Creating a field parameter","zh":"建立欄位參數"},{"en":"Applying a Promoted endorsement","zh":"套用「已推廣」背書"}],"answer":0,"correctEn":"The COPY statement is the primary way to ingest data into warehouse tables. It performs high-throughput ingestion from an external Azure storage account. COPY INTO is recommended for new ingestion code.","correctZh":"COPY 陳述式是把資料擷取到倉儲資料表的主要方式。它會從外部 Azure 儲存體帳戶進行高輸送量擷取。新建擷取程式碼建議使用 COPY INTO。","wrongEn":["","summarize aggregates data that is already stored. It does not ingest files into a warehouse.","A field parameter lets report readers switch fields. It does not load data.","Endorsement labels quality. It does not ingest data."],"wrongZh":["","summarize 用來彙總已儲存的資料，不會把檔案擷取到倉儲。","欄位參數讓報表讀者切換欄位，不會載入資料。","背書用來標示品質，不會擷取資料。"],"sourceTitle":"Ingest data into your Warehouse using the COPY statement","sourceUrl":"https://learn.microsoft.com/en-us/fabric/data-warehouse/ingest-data-copy"},{"id":"P13","domain":"prepare","en":"In a lakehouse, which top-level folder is intended for structured datasets, and which is intended for unstructured or semi-structured data?","zh":"在湖倉中，哪一個頂層資料夾用於結構化資料集，哪一個用於非結構化或半結構化資料？","options":[{"en":"Tables is for structured datasets; Files is for unstructured or semi-structured data","zh":"Tables 用於結構化資料集；Files 用於非結構化或半結構化資料"},{"en":"Files is for structured datasets; Tables is for unstructured data","zh":"Files 用於結構化資料集；Tables 用於非結構化資料"},{"en":"Both folders are only for deployment pipelines","zh":"兩個資料夾都只用於部署管線"},{"en":"Lakehouses have no Tables or Files folders","zh":"湖倉沒有 Tables 或 Files 資料夾"}],"answer":0,"correctEn":"Lakehouses have two top-level folders: Tables and Files. The Tables folder is for structured datasets. The Files folder is for unstructured or semi-structured data.","correctZh":"湖倉有兩個頂層資料夾：Tables 和 Files。Tables 資料夾用於結構化資料集。Files 資料夾用於非結構化或半結構化資料。","wrongEn":["","This reverses the documented purpose of the two folders.","These folders organize lakehouse data. They are not deployment pipeline stages.","Lakehouses do have Tables and Files as top-level folders."],"wrongZh":["","這把兩個資料夾在文件中的用途對調了。","這些資料夾用來組織湖倉資料，不是部署管線階段。","湖倉確實有 Tables 和 Files 這兩個頂層資料夾。"],"sourceTitle":"OneLake shortcuts","sourceUrl":"https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"},{"id":"P14","domain":"prepare","en":"A lakehouse was just created. You want to query its Delta tables with T-SQL, and you do not want to create a separate query endpoint yourself. Which statement is correct?","zh":"一個湖倉剛剛建立。你想用 T-SQL 查詢其中的 Delta 資料表，而且不想自己另外建立查詢端點。下列哪一項正確？","options":[{"en":"Every lakehouse automatically provisions a SQL analytics endpoint, which is a read-only T-SQL query surface over its Delta tables.","zh":"每個湖倉都會自動佈建 SQL 分析端點，它是對 Delta 資料表的唯讀 T-SQL 查詢介面。"},{"en":"You must manually create the SQL analytics endpoint, and it is the only way to modify lakehouse data.","zh":"你必須手動建立 SQL 分析端點，而且它是修改湖倉資料的唯一方式。"},{"en":"The SQL analytics endpoint replaces Spark and can insert rows into Delta tables.","zh":"SQL 分析端點會取代 Spark，並可以把資料列插入 Delta 資料表。"},{"en":"The SQL analytics endpoint is a Git repository connection.","zh":"SQL 分析端點是 Git 存放庫連線。"}],"answer":0,"correctEn":"Every lakehouse automatically provisions a SQL analytics endpoint when created. The endpoint gives a read-only T-SQL query surface over the Delta tables in the lakehouse.","correctZh":"每個湖倉在建立時都會自動佈建 SQL 分析端點。該端點提供對湖倉 Delta 資料表的唯讀 T-SQL 查詢介面。","wrongEn":["","The endpoint is automatic, and it cannot modify data. Data changes are done with Spark in the lakehouse.","The endpoint does not replace Spark for writes, and it cannot insert rows.","The SQL analytics endpoint is a query surface, not Git integration."],"wrongZh":["","該端點是自動建立的，而且不能修改資料。資料變更要在湖倉中用 Spark 完成。","該端點不會取代 Spark 的寫入能力，也不能插入資料列。","SQL 分析端點是查詢介面，不是 Git 整合。"],"sourceTitle":"What is the SQL analytics endpoint for a lakehouse?","sourceUrl":"https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint"},{"id":"S1","domain":"semantic","en":"A semantic model table uses Import storage mode. How does the model get the latest data from the source?","zh":"語意模型中的一個資料表使用匯入儲存模式。模型如何取得來源中的最新資料？","options":[{"en":"A snapshot is stored in the model, so the semantic model or table must be refreshed to get the latest source data.","zh":"模型會儲存資料快照，因此必須重新整理語意模型或資料表，才能取得來源的最新資料。"},{"en":"Import mode always queries the source live and never stores data.","zh":"匯入模式一律即時查詢來源，從不儲存資料。"},{"en":"Import mode is read-only SQL on a lakehouse endpoint and cannot be refreshed.","zh":"匯入模式是湖倉端點上的唯讀 SQL，而且不能重新整理。"},{"en":"Import mode automatically deletes the source after loading.","zh":"匯入模式會在載入後自動刪除來源。"}],"answer":0,"correctEn":"In Import mode, a snapshot of the data is stored in native storage for fast visual loading. To get the latest data from the data source, refresh the semantic model or table.","correctZh":"在匯入模式中，資料快照會儲存在原生儲存體，以便快速載入視覺效果。若要取得資料來源的最新資料，必須重新整理語意模型或資料表。","wrongEn":["","Querying the source when visuals load, without storing the data in the semantic model, describes DirectQuery, not Import.","Import is a semantic model storage mode, not the SQL analytics endpoint.","Import copies data into the model. It does not delete the source."],"wrongZh":["","在視覺效果載入時查詢來源、且不把資料儲存在語意模型中，描述的是 DirectQuery，不是匯入。","匯入是語意模型的儲存模式，不是 SQL 分析端點。","匯入會把資料複製到模型中，不會刪除來源。"],"sourceTitle":"Table storage mode in Power BI semantic models","sourceUrl":"https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-storage-mode"},{"id":"S2","domain":"semantic","en":"Which statement correctly distinguishes Direct Lake on OneLake from Direct Lake on SQL?","zh":"下列哪一項正確區分 OneLake 上的 Direct Lake 與 SQL 上的 Direct Lake？","options":[{"en":"Direct Lake on OneLake does not fall back to DirectQuery. Direct Lake on SQL can fall back to DirectQuery, for example when a SQL view is used or SQL granular access is enabled.","zh":"OneLake 上的 Direct Lake 不會後援到 DirectQuery。SQL 上的 Direct Lake 可以後援到 DirectQuery，例如使用 SQL 檢視或啟用 SQL 細緻存取時。"},{"en":"Both Direct Lake options always fall back to DirectQuery.","zh":"兩種 Direct Lake 選項一律後援到 DirectQuery。"},{"en":"Direct Lake on OneLake always falls back to DirectQuery, and Direct Lake on SQL never does.","zh":"OneLake 上的 Direct Lake 一律後援到 DirectQuery，而 SQL 上的 Direct Lake 從不後援。"},{"en":"Direct Lake is only a Git branch name and is not a storage mode.","zh":"Direct Lake 只是 Git 分支名稱，不是儲存模式。"}],"answer":0,"correctEn":"Direct Lake on OneLake does not fall back to DirectQuery mode via the SQL analytics endpoint. Direct Lake on SQL uses the SQL analytics endpoint and falls back to DirectQuery when it cannot load data directly from a Delta table, such as when the source is a SQL view or the warehouse uses SQL-based granular access control.","correctZh":"OneLake 上的 Direct Lake 不會透過 SQL 分析端點後援到 DirectQuery 模式。SQL 上的 Direct Lake 會使用 SQL 分析端點；當它無法直接從 Delta 資料表載入資料時，例如來源是 SQL 檢視，或倉儲使用以 SQL 為基礎的細緻存取控制，就會後援到 DirectQuery。","wrongEn":["","The two Direct Lake options do not behave the same. Direct Lake on OneLake does not fall back to DirectQuery.","This reverses the documented fallback behavior.","Direct Lake is a Power BI semantic model table storage mode in Microsoft Fabric."],"wrongZh":["","兩種 Direct Lake 選項的行為並不相同。OneLake 上的 Direct Lake 不會後援到 DirectQuery。","這把文件記載的後援行為對調了。","Direct Lake 是 Microsoft Fabric 中 Power BI 語意模型的資料表儲存模式。"],"sourceTitle":"Direct Lake overview","sourceUrl":"https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview"},{"id":"S3","domain":"semantic","en":"You create a calculation group so one calculation item can be applied to existing measures. Which statement is correct?","zh":"你建立計算群組，讓一個計算項目可以套用到現有量值。下列哪一項正確？","options":[{"en":"Calculation items apply to explicit measures. SELECTEDMEASURE is a placeholder for the measure in the calculation item. Calculation items do not apply to implicit measures.","zh":"計算項目會套用到明確量值。SELECTEDMEASURE 是計算項目中代表該量值的預留位置。計算項目不會套用到隱含量值。"},{"en":"Calculation items apply only to implicit measures created by dragging a column into a visual.","zh":"計算項目只會套用到把資料行拖入視覺效果所產生的隱含量值。"},{"en":"A calculation group is a workspace role.","zh":"計算群組是一種工作區角色。"},{"en":"SELECTEDMEASURE deletes the selected measure.","zh":"SELECTEDMEASURE 會刪除選取的量值。"}],"answer":0,"correctEn":"Calculation groups reduce redundant measures by defining calculation items that apply to existing measures. Calculation items apply to measures, or explicit measures, and do not apply to implicit measures. SELECTEDMEASURE acts as a placeholder for the measure in the calculation item expression.","correctZh":"計算群組透過定義可套用到現有量值的計算項目，減少重複量值。計算項目會套用到量值或明確量值，不會套用到隱含量值。SELECTEDMEASURE 在計算項目運算式中作為該量值的預留位置。","wrongEn":["","Calculation items do not apply to implicit measures. That is why discourage implicit measures must be enabled.","A calculation group is a semantic model object, not a workspace role.","SELECTEDMEASURE refers to the measure being evaluated. It does not delete it."],"wrongZh":["","計算項目不會套用到隱含量值。因此必須啟用「不鼓勵隱含量值」。","計算群組是語意模型物件，不是工作區角色。","SELECTEDMEASURE 代表正在評估的量值，不會刪除它。"],"sourceTitle":"Create calculation groups","sourceUrl":"https://learn.microsoft.com/en-us/power-bi/transform-model/calculation-groups"},{"id":"S4","domain":"semantic","en":"Report readers should use a slicer to change which measure or dimension a visual analyzes. Which feature supports this?","zh":"報表讀者應能用交叉分析篩選器，變更視覺效果所分析的量值或維度。哪一項功能支援這個需求？","options":[{"en":"Field parameters","zh":"欄位參數"},{"en":"A sensitivity label","zh":"敏感度標籤"},{"en":"Git integration","zh":"Git 整合"},{"en":"Dynamic data masking","zh":"動態資料遮罩"}],"answer":0,"correctEn":"Field parameters let report readers dynamically change the measures or dimensions they analyze. Readers select different measures or dimensions from a slicer.","correctZh":"欄位參數讓報表讀者動態變更所分析的量值或維度。讀者可以從交叉分析篩選器選取不同的量值或維度。","wrongEn":["","A sensitivity label classifies and protects content. It does not switch visual fields.","Git integration versions items. It does not let readers change visual fields.","Dynamic data masking hides sensitive values in query results. It does not switch measures or dimensions."],"wrongZh":["","敏感度標籤用來分類和保護內容，不會切換視覺效果的欄位。","Git 整合用來為項目建立版本，不會讓讀者變更視覺效果欄位。","動態資料遮罩會在查詢結果中隱藏敏感值，不會切換量值或維度。"],"sourceTitle":"Use field parameters to let report readers change visuals","sourceUrl":"https://learn.microsoft.com/en-us/power-bi/create-reports/power-bi-field-parameters"},{"id":"S5","domain":"semantic","en":"Customers can have multiple accounts, and accounts can have multiple customers. To model this many-to-many relationship between two dimension tables, what is commonly required?","zh":"客戶可以有多個帳戶，帳戶也可以有多個客戶。若要為兩個維度資料表之間的這種多對多關聯建立模型，通常需要什麼？","options":[{"en":"A third table, commonly called a bridging table, that stores each customer-account association","zh":"第三個資料表，通常稱為橋接資料表，用來儲存每一筆客戶與帳戶的關聯"},{"en":"Deleting both dimension tables","zh":"刪除兩個維度資料表"},{"en":"A sensitivity label on the report","zh":"報表上的敏感度標籤"},{"en":"Changing the workspace role to Viewer","zh":"把工作區角色改成檢視者"}],"answer":0,"correctEn":"For many-to-many dimensions, a third table is required. This table is commonly referred to as a bridging table. It stores one row for each association, such as each customer-account pair.","correctZh":"對於多對多維度，需要第三個資料表。這個資料表通常稱為橋接資料表，用來為每一筆關聯儲存一列，例如每一組客戶與帳戶。","wrongEn":["","The dimension tables remain. The bridge connects their associations.","A sensitivity label does not model relationships.","A workspace role controls access. It does not create a many-to-many model."],"wrongZh":["","維度資料表會保留。橋接資料表用來連接它們的關聯。","敏感度標籤不會建立關聯模型。","工作區角色用來控制存取，不會建立多對多模型。"],"sourceTitle":"Many-to-many relationship guidance","sourceUrl":"https://learn.microsoft.com/en-us/power-bi/guidance/relationships-many-to-many"},{"id":"S6","domain":"semantic","en":"A semantic model on a supported Fabric capacity must grow beyond the default 1 GB size limit. Which setting should be enabled?","zh":"在支援的 Fabric 容量上，一個語意模型必須超過預設的 1 GB 大小限制。應啟用哪一項設定？","options":[{"en":"Large semantic model storage format","zh":"大型語意模型儲存格式"},{"en":"A Viewer workspace role","zh":"檢視者工作區角色"},{"en":"DISTINCT in a SQL query","zh":"SQL 查詢中的 DISTINCT"},{"en":"A promoted endorsement only","zh":"只套用已推廣背書"}],"answer":0,"correctEn":"The default semantic model size limit is 1 GB. With Fabric capacities, semantic models can exceed that limit if the Large semantic model storage format setting is enabled.","correctZh":"語意模型的預設大小限制是 1 GB。在 Fabric 容量上，如果啟用大型語意模型儲存格式設定，語意模型就可以超過這個限制。","wrongEn":["","A workspace role does not change the semantic model storage size limit.","DISTINCT removes duplicate query rows. It does not raise the model size limit.","Endorsement marks quality. It does not enable large model storage."],"wrongZh":["","工作區角色不會改變語意模型的儲存大小限制。","DISTINCT 會移除重複的查詢資料列，不會提高模型大小限制。","背書用來標示品質，不會啟用大型模型儲存。"],"sourceTitle":"Large semantic models in Power BI Premium","sourceUrl":"https://learn.microsoft.com/en-us/fabric/enterprise/powerbi/service-premium-large-models"},{"id":"S7","domain":"semantic","en":"You configure incremental refresh for a large fact table. Which reserved, case-sensitive Power Query parameters are used to filter the refresh period?","zh":"你為大型事實資料表設定增量重新整理。哪兩個保留且區分大小寫的 Power Query 參數用來篩選重新整理期間？","options":[{"en":"RangeStart and RangeEnd","zh":"RangeStart 和 RangeEnd"},{"en":"StartDate and EndDate, treated as the reserved incremental refresh names","zh":"StartDate 和 EndDate，並把它們當作增量重新整理的保留名稱"},{"en":"SELECTEDMEASURE and CALCULATE","zh":"SELECTEDMEASURE 和 CALCULATE"},{"en":"Tables and Files","zh":"Tables 和 Files"}],"answer":0,"correctEn":"Incremental refresh filters table data by using Power Query date/time parameters with the reserved, case-sensitive names RangeStart and RangeEnd.","correctZh":"增量重新整理會使用保留且區分大小寫的 Power Query 日期/時間參數 RangeStart 和 RangeEnd 來篩選資料表資料。","wrongEn":["","The reserved parameter names documented for incremental refresh are RangeStart and RangeEnd, not StartDate and EndDate.","These are DAX calculation features, not the incremental refresh range parameters.","Tables and Files are lakehouse folders, not refresh parameters."],"wrongZh":["","增量重新整理文件記載的保留參數名稱是 RangeStart 和 RangeEnd，不是 StartDate 和 EndDate。","這些是 DAX 計算功能，不是增量重新整理的範圍參數。","Tables 和 Files 是湖倉資料夾，不是重新整理參數。"],"sourceTitle":"Configure incremental refresh and real-time data for Power BI semantic models","sourceUrl":"https://learn.microsoft.com/en-us/power-bi/connect-data/incremental-refresh-overview"},{"id":"S8","domain":"semantic","en":"A semantic model uses object-level security to hide a table that contains personal data. How does that table appear to a viewer who does not have the required permission?","zh":"語意模型使用物件層級安全性，隱藏含有個人資料的資料表。對沒有所需權限的檢視者而言，該資料表會如何呈現？","options":[{"en":"It is as if the secured table does not exist.","zh":"就像該受保護的資料表不存在一樣。"},{"en":"The table is visible, but every value is replaced by a workspace role name.","zh":"資料表仍然可見，但每個值都會被換成工作區角色名稱。"},{"en":"The table is copied to a deployment pipeline.","zh":"資料表會被複製到部署管線。"},{"en":"The viewer automatically becomes a workspace Admin.","zh":"檢視者會自動成為工作區系統管理員。"}],"answer":0,"correctEn":"Object-level security secures specific tables or columns from report viewers. For viewers without the required permission, it is as if the secured tables or columns do not exist. OLS is defined within model roles.","correctZh":"物件層級安全性會對報表檢視者保護特定資料表或資料行。對沒有所需權限的檢視者而言，就像這些受保護的資料表或資料行不存在一樣。物件層級安全性定義在模型角色中。","wrongEn":["","Object-level security hides the object and its metadata from unauthorized viewers. It does not replace values with role names.","Object-level security is a security definition, not a deployment action.","Object-level security does not grant workspace admin rights."],"wrongZh":["","物件層級安全性會對未獲授權的檢視者隱藏物件及其中繼資料，不會把值換成角色名稱。","物件層級安全性是安全性定義，不是部署動作。","物件層級安全性不會授予工作區系統管理員權限。"],"sourceTitle":"Object-level security (OLS)","sourceUrl":"https://learn.microsoft.com/en-us/power-bi/enterprise/service-admin-ols"}];
+const STORE = "dp600-selfwritten-wrong-v1";
+const LETTERS = ["A", "B", "C", "D"];
+const DOMAINS = {
+  maintain: { en: "Maintain a data analytics solution", zh: "維護資料分析解決方案" },
+  prepare: { en: "Prepare data", zh: "準備資料" },
+  semantic: { en: "Implement and manage semantic models", zh: "實作及管理語意模型" }
+};
+
+let lang = "both";
+let session = null;
+let timerId = null;
+
+const ui = {
+  both: null,
+  zh: {
+    topnote: "DP-600 自擬模擬試題",
+    title: "Microsoft DP-600 自擬模擬試題",
+    subtitle: "湖倉、倉儲、語意模型與權限",
+    herodesc: "自擬題庫，共 30 題。完整模擬測驗時間為 100 分鐘，及格標準為 700 / 1000（70%）。",
+    note: "這些題目是依 DP-600 技能範圍和 Microsoft Learn 概念另行撰寫的自擬題，不是正式考試原題，也不是題庫網站的題目。本頁可離線使用。錯題會儲存在這個瀏覽器。",
+    m1t: "完整計時模擬測驗", m1s: "計時作答，交卷後才顯示解釋",
+    m1d: "從 30 題自擬題中隨機排列。作答期間不顯示答案。時間結束會自動交卷。這不是正式考試的完整題數。",
+    m1btn: "開始完整測驗（100 分鐘）",
+    m2t: "主題練習模式", m2s: "依技能領域練習，作答後立即顯示解釋",
+    m2d: "選擇一個技能領域。每題作答後立即顯示為什麼正確、其他選項為什麼錯誤，以及官方來源。",
+    topicLabel: "依主題篩選",
+    m2btn: "開始主題練習",
+    m3t: "錯題重做", m3s: "只練習先前答錯的題目",
+    m3d: "收集各模式中答錯的題目。答對後，該題會從錯題清單移除。",
+    m3btn: "重做錯題",
+    m4t: "順序練習", m4s: "由第一題做到最後一題",
+    m4d: "依照固定順序完成全部 30 題。每題作答後立即顯示解釋。",
+    m4btn: "開始順序練習",
+    m5t: "隨機測試", m5s: "隨機排列全部題目",
+    m5d: "隨機排列全部 30 題，不計時。每題作答後立即顯示解釋。",
+    m5btn: "開始隨機測試",
+    qs: "題數", pass: "及格", countLabel: "題",
+    allTopics: "全部主題",
+    wrongCount: "目前錯題",
+    back: "返回首頁",
+    prev: "上一題", next: "下一題",
+    submit: "交卷",
+    confirmSubmit: "確定要交卷嗎？未作答的題目會計為錯誤。",
+    timeLeft: "剩餘時間",
+    progress: "進度",
+    whyRight: "為什麼這個選項正確",
+    whyWrong: "其他選項為什麼錯誤",
+    source: "來源",
+    yourAnswer: "你的答案",
+    correctAnswer: "正確答案",
+    unanswered: "未作答",
+    correct: "正確",
+    incorrect: "錯誤",
+    result: "測驗結果",
+    passed: "達到 70% 及格標準",
+    failed: "未達到 70% 及格標準",
+    review: "逐題檢討",
+    emptyWrong: "目前沒有錯題。先在其他模式作答，答錯的題目會出現在這裡。",
+    clearWrong: "清除錯題紀錄",
+    clearConfirm: "確定要清除這個瀏覽器中的錯題紀錄嗎？",
+    domain: "領域",
+    foot: "自擬練習頁，僅供溫習。來源連結指向 Microsoft Learn。若無法連線，仍可閱讀頁內解釋。",
+    scoreLine: "得分",
+    scaled: "換算分數",
+    autoSubmit: "時間已到，已自動交卷。"
+  },
+  en: {
+    topnote: "DP-600 self-written practice",
+    title: "Microsoft DP-600 Self-Written Practice",
+    subtitle: "Lakehouse, warehouse, semantic models, and permissions",
+    herodesc: "Self-written bank of 30 questions. The full mock uses 100 minutes. The pass mark is 700 / 1000 (70%).",
+    note: "These questions were written for this page from the DP-600 skills outline and Microsoft Learn concepts. They are not official exam questions and not questions from a question-bank site. This page works offline. Missed questions are stored in this browser.",
+    m1t: "Full Timed Mock Exam", m1s: "Timed. Explanations appear after you submit.",
+    m1d: "A randomized run of 30 self-written questions. Answers stay hidden until you submit. The exam submits itself when time ends. This is not the full length of the official exam.",
+    m1btn: "Start full exam (100 minutes)",
+    m2t: "Topic Practice Mode", m2s: "Practice by skill area, with an explanation right after each answer",
+    m2d: "Choose one skill area. After each answer, see why it is correct, why the other options are wrong, and the official source.",
+    topicLabel: "Filter by topic",
+    m2btn: "Start practice",
+    m3t: "Retry Missed Questions", m3s: "Practice only questions you answered incorrectly",
+    m3d: "Collects misses from every mode. A question leaves this list after you answer it correctly.",
+    m3btn: "Retry missed questions",
+    m4t: "Sequential Practice", m4s: "From the first question to the last",
+    m4d: "Work through all 30 questions in a fixed order. An explanation appears right after each answer.",
+    m4btn: "Start sequential practice",
+    m5t: "Random Quiz", m5s: "All questions in random order",
+    m5d: "Shuffles all 30 questions, with no timer. An explanation appears right after each answer.",
+    m5btn: "Start random quiz",
+    qs: "Questions", pass: "Pass", countLabel: "",
+    allTopics: "All topics",
+    wrongCount: "Missed now",
+    back: "Back to home",
+    prev: "Previous", next: "Next",
+    submit: "Submit",
+    confirmSubmit: "Submit the exam? Unanswered questions count as incorrect.",
+    timeLeft: "Time left",
+    progress: "Progress",
+    whyRight: "Why this option is correct",
+    whyWrong: "Why the other options are wrong",
+    source: "Source",
+    yourAnswer: "Your answer",
+    correctAnswer: "Correct answer",
+    unanswered: "Not answered",
+    correct: "Correct",
+    incorrect: "Incorrect",
+    result: "Exam result",
+    passed: "Meets the 70% pass mark",
+    failed: "Does not meet the 70% pass mark",
+    review: "Review each question",
+    emptyWrong: "There are no missed questions yet. Answer questions in another mode, and misses will appear here.",
+    clearWrong: "Clear missed-question record",
+    clearConfirm: "Clear the missed-question record stored in this browser?",
+    domain: "Area",
+    foot: "Self-written practice page for study. Source links point to Microsoft Learn. Explanations remain readable offline.",
+    scoreLine: "Score",
+    scaled: "Scaled score",
+    autoSubmit: "Time is up. The exam was submitted automatically."
+  }
+};
+
+function t(key) {
+  if (lang === "en") return ui.en[key];
+  return ui.zh[key];
+}
+function pair(en, zh) {
+  if (lang === "en") return en;
+  if (lang === "zh") return zh;
+  return en + "\n" + zh;
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function nl(s) { return esc(s).replace(/\n/g, "<br>"); }
+
+function loadWrong() {
+  try {
+    const raw = localStorage.getItem(STORE);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(id => QUESTIONS.some(q => q.id === id)) : [];
+  } catch (e) { return []; }
+}
+function saveWrong(ids) {
+  localStorage.setItem(STORE, JSON.stringify([...new Set(ids)]));
+}
+function recordAnswer(qid, isCorrect) {
+  const ids = loadWrong();
+  if (isCorrect) saveWrong(ids.filter(id => id !== qid));
+  else if (!ids.includes(qid)) saveWrong(ids.concat(qid));
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function byId(id) { return QUESTIONS.find(q => q.id === id); }
+function domainName(d) { return pair(DOMAINS[d].en, DOMAINS[d].zh); }
+function countDomain(d) { return QUESTIONS.filter(q => q.domain === d).length; }
+
+function setLang(next) {
+  lang = next;
+  document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+  document.querySelectorAll(".langs button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  renderHomeText();
+  if (session) renderQuiz();
+}
+function renderHomeText() {
+  document.getElementById("topnote").textContent = t("topnote");
+  document.getElementById("title").textContent = lang === "both" ? "Microsoft DP-600 Self-Written Practice" : t("title");
+  document.getElementById("subtitle").textContent = lang === "en" ? ui.en.subtitle : (lang === "both" ? "Microsoft DP-600 自擬模擬試題" : ui.zh.subtitle);
+  document.getElementById("herodesc").innerHTML = lang === "both"
+    ? nl(ui.en.herodesc + "\n" + ui.zh.herodesc)
+    : nl(t("herodesc"));
+  document.getElementById("homeNote").innerHTML = lang === "both" ? nl(ui.en.note + "\n" + ui.zh.note) : nl(t("note"));
+  const map = [
+    ["m1t","m1t"],["m1s","m1s"],["m1d","m1d"],
+    ["m2t","m2t"],["m2s","m2s"],["m2d","m2d"],
+    ["m3t","m3t"],["m3s","m3s"],["m3d","m3d"],
+    ["m4t","m4t"],["m4s","m4s"],["m4d","m4d"],
+    ["m5t","m5t"],["m5s","m5s"],["m5d","m5d"]
+  ];
+  for (const [id, key] of map) {
+    const el = document.getElementById(id);
+    if (lang === "both" && (key.endsWith("t"))) el.textContent = ui.en[key];
+    else if (lang === "both" && key.endsWith("s")) el.textContent = ui.zh[key];
+    else if (lang === "both") el.innerHTML = nl(ui.en[key] + "\n" + ui.zh[key]);
+    else el.textContent = t(key);
+  }
+  document.getElementById("startMock").textContent = lang === "both" ? ui.en.m1btn + " / " + ui.zh.m1btn : t("m1btn");
+  document.getElementById("startTopic").textContent = lang === "both" ? ui.en.m2btn + " / " + ui.zh.m2btn : t("m2btn");
+  document.getElementById("startWrong").textContent = lang === "both" ? ui.en.m3btn + " / " + ui.zh.m3btn : t("m3btn");
+  document.getElementById("startSeq").textContent = lang === "both" ? ui.en.m4btn + " / " + ui.zh.m4btn : t("m4btn");
+  document.getElementById("startRand").textContent = lang === "both" ? ui.en.m5btn + " / " + ui.zh.m5btn : t("m5btn");
+  document.getElementById("topicLabel").textContent = lang === "both" ? ui.en.topicLabel + " / " + ui.zh.topicLabel : t("topicLabel");
+  const qn = QUESTIONS.length;
+  const qtext = (n) => lang === "en" ? (t("qs") + ": " + n) : (t("qs") + "：" + n);
+  document.getElementById("m1q").textContent = qtext(qn);
+  document.getElementById("m1p").textContent = (lang === "en" ? "Pass: 70%" : "及格：70%");
+  document.getElementById("m2q").textContent = qtext(qn);
+  document.getElementById("m2p").textContent = lang === "en" ? "Instant explanation" : "立即顯示解釋";
+  const wc = loadWrong().length;
+  document.getElementById("m3q").textContent = (lang === "en" ? "Missed: " : "目前錯題：") + wc;
+  document.getElementById("m3p").textContent = lang === "en" ? "Saved in this browser" : "儲存在這個瀏覽器";
+  document.getElementById("m4q").textContent = qtext(qn);
+  document.getElementById("m4p").textContent = lang === "en" ? "Fixed order" : "固定順序";
+  document.getElementById("m5q").textContent = qtext(qn);
+  document.getElementById("m5p").textContent = lang === "en" ? "No timer" : "不計時";
+  const sel = document.getElementById("topicSelect");
+  const prev = sel.value || "all";
+  const label = (en, zh, n) => {
+    const name = lang === "en" ? en : lang === "zh" ? zh : en + " / " + zh;
+    return name + " (" + n + ")";
+  };
+  sel.innerHTML = "";
+  const opts = [
+    ["all", label(ui.en.allTopics, ui.zh.allTopics, qn)],
+    ["maintain", label(DOMAINS.maintain.en, DOMAINS.maintain.zh, countDomain("maintain"))],
+    ["prepare", label(DOMAINS.prepare.en, DOMAINS.prepare.zh, countDomain("prepare"))],
+    ["semantic", label(DOMAINS.semantic.en, DOMAINS.semantic.zh, countDomain("semantic"))]
+  ];
+  for (const [v, text] of opts) {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = text;
+    sel.appendChild(o);
+  }
+  sel.value = prev;
+  document.getElementById("foot").textContent = lang === "both" ? ui.zh.foot : t("foot");
+  document.getElementById("lang-both").textContent = "EN + 書面語繁體";
+  document.getElementById("lang-zh").textContent = "書面語繁體";
+}
+
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+}
+function goHome() {
+  stopTimer();
+  session = null;
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+  renderHomeText();
+  window.scrollTo(0, 0);
+}
+function startSession(mode, ids, timed) {
+  if (!ids.length) {
+    session = { mode, ids: [], index: 0, answers: {}, revealed: {}, submitted: false, timed: false, remain: 0, review: false, empty: true };
+  } else {
+    session = {
+      mode, ids, index: 0, answers: {}, revealed: {},
+      submitted: false, timed: !!timed, remain: timed ? 100 * 60 : 0,
+      review: false, empty: false, auto: false
+    };
+  }
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  stopTimer();
+  if (timed && ids.length) {
+    timerId = setInterval(() => {
+      if (!session || session.submitted) return;
+      session.remain -= 1;
+      const el = document.getElementById("timer");
+      if (el) el.textContent = formatTime(session.remain);
+      if (session.remain <= 0) submitMock(true);
+    }, 1000);
+  }
+  renderQuiz();
+  window.scrollTo(0, 0);
+}
+function formatTime(sec) {
+  sec = Math.max(0, sec);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function modeTitle() {
+  const key = { mock: "m1t", topic: "m2t", wrong: "m3t", seq: "m4t", rand: "m5t" }[session.mode];
+  if (lang === "both") return ui.en[key] + " / " + ui.zh[key];
+  return t(key);
+}
+function optionText(q, i) { return pair(q.options[i].en, q.options[i].zh); }
+function stemHtml(q) {
+  if (lang === "both") return '<p class="stem">' + esc(q.en) + '</p><p class="stem second">' + esc(q.zh) + "</p>";
+  if (lang === "zh") return '<p class="stem">' + esc(q.zh) + "</p>";
+  return '<p class="stem">' + esc(q.en) + "</p>";
+}
+function explainHtml(q, chosen) {
+  const right = chosen === q.answer;
+  let html = '<div class="explain" id="explain">';
+  html += '<h3 class="' + (right ? "ok" : "badtext") + '">' + esc(right ? t("correct") : t("incorrect")) + "</h3>";
+  html += "<p><strong>" + esc(t("whyRight")) + "</strong><br>" + nl(pair(q.correctEn, q.correctZh)) + "</p>";
+  html += "<p><strong>" + esc(t("whyWrong")) + "</strong></p><ul>";
+  for (let i = 0; i < 4; i++) {
+    if (i === q.answer) continue;
+    html += "<li><strong>" + LETTERS[i] + ".</strong> " + nl(pair(q.wrongEn[i], q.wrongZh[i])) + "</li>";
+  }
+  html += "</ul>";
+  html += '<p class="src"><strong>' + esc(t("source")) + "：</strong> " + esc(q.sourceTitle) + '<br><a href="' + esc(q.sourceUrl) + '" target="_blank" rel="noopener">' + esc(q.sourceUrl) + "</a></p>";
+  html += "</div>";
+  return html;
+}
+
+function renderQuiz() {
+  const root = document.getElementById("quiz");
+  if (!session) return;
+  if (session.empty) {
+    root.innerHTML = '<div class="result"><p>' + nl(lang === "both" ? ui.en.emptyWrong + "\n" + ui.zh.emptyWrong : t("emptyWrong")) + '</p><button class="btn ghost" id="backHome" type="button">' + esc(t("back")) + "</button></div>";
+    document.getElementById("backHome").onclick = goHome;
+    return;
+  }
+  if (session.mode === "mock" && session.submitted) {
+    renderResult();
+    return;
+  }
+  const q = byId(session.ids[session.index]);
+  const chosen = session.answers[q.id];
+  const showExplain = session.mode !== "mock" && session.revealed[q.id];
+  let html = '<div class="bar"><strong>' + esc(modeTitle()) + "</strong>";
+  html += "<span>" + esc(t("progress")) + " " + (session.index + 1) + " / " + session.ids.length + "</span>";
+  if (session.timed) html += '<span class="timer" id="timer">' + esc(t("timeLeft")) + " " + formatTime(session.remain) + "</span>";
+  html += '<button class="btn ghost" id="backHome" type="button" style="width:auto;margin:0">' + esc(t("back")) + "</button></div>";
+  html += '<div class="qcard">';
+  html += '<div class="qmeta">' + esc(t("domain")) + "：" + nl(domainName(q.domain)).replace("<br>", " / ") + " · " + esc(q.id) + "</div>";
+  html += stemHtml(q);
+  html += '<div class="opts">';
+  for (let i = 0; i < 4; i++) {
+    let cls = "opt";
+    if (chosen === i) cls += " selected";
+    if (showExplain || (session.review && session.mode === "mock")) {
+      if (i === q.answer) cls += " right";
+      else if (chosen === i) cls += " bad";
+    }
+    const disabled = showExplain ? " disabled" : "";
+    const text = lang === "both"
+      ? esc(q.options[i].en) + "<br>" + esc(q.options[i].zh)
+      : esc(lang === "zh" ? q.options[i].zh : q.options[i].en);
+    html += '<button type="button" class="' + cls + '" data-opt="' + i + '"' + disabled + '><span class="letter">' + LETTERS[i] + ".</span>" + text + "</button>";
+  }
+  html += "</div>";
+  if (showExplain) html += explainHtml(q, chosen);
+  html += '<div class="navrow">';
+  html += '<button class="btn ghost" id="prevBtn" type="button"' + (session.index === 0 ? " disabled" : "") + ">" + esc(t("prev")) + "</button>";
+  html += '<button class="btn ghost" id="nextBtn" type="button"' + (session.index === session.ids.length - 1 ? " disabled" : "") + ">" + esc(t("next")) + "</button>";
+  if (session.mode === "mock") html += '<button class="btn blue" id="submitBtn" type="button">' + esc(t("submit")) + "</button>";
+  if (session.mode === "wrong") html += '<button class="btn ghost" id="clearWrong" type="button">' + esc(t("clearWrong")) + "</button>";
+  html += "</div>";
+  html += '<div class="palette" id="palette">';
+  session.ids.forEach((id, idx) => {
+    let cls = "";
+    if (session.answers[id] !== undefined) cls += " answered";
+    if (idx === session.index) cls += " current";
+    html += '<button type="button" data-jump="' + idx + '" class="' + cls + '">' + (idx + 1) + "</button>";
+  });
+  html += "</div></div>";
+  root.innerHTML = html;
+  document.getElementById("backHome").onclick = goHome;
+  document.getElementById("prevBtn").onclick = () => { session.index--; renderQuiz(); };
+  document.getElementById("nextBtn").onclick = () => { session.index++; renderQuiz(); };
+  const sub = document.getElementById("submitBtn");
+  if (sub) sub.onclick = () => { if (confirm(t("confirmSubmit"))) submitMock(false); };
+  const clr = document.getElementById("clearWrong");
+  if (clr) clr.onclick = () => {
+    if (confirm(t("clearConfirm"))) { saveWrong([]); goHome(); }
+  };
+  root.querySelectorAll("[data-opt]").forEach(btn => {
+    btn.onclick = () => choose(Number(btn.dataset.opt));
+  });
+  root.querySelectorAll("[data-jump]").forEach(btn => {
+    btn.onclick = () => { session.index = Number(btn.dataset.jump); renderQuiz(); };
+  });
+}
+
+function choose(i) {
+  const q = byId(session.ids[session.index]);
+  if (session.mode !== "mock" && session.revealed[q.id]) return;
+  session.answers[q.id] = i;
+  if (session.mode !== "mock") {
+    session.revealed[q.id] = true;
+    recordAnswer(q.id, i === q.answer);
+  }
+  renderQuiz();
+}
+
+function submitMock(auto) {
+  if (!session || session.submitted) return;
+  stopTimer();
+  session.submitted = true;
+  session.auto = !!auto;
+  for (const id of session.ids) {
+    const q = byId(id);
+    const chosen = session.answers[id];
+    recordAnswer(id, chosen === q.answer);
+  }
+  renderResult();
+}
+
+function renderResult() {
+  const root = document.getElementById("quiz");
+  let correct = 0;
+  for (const id of session.ids) {
+    if (session.answers[id] === byId(id).answer) correct++;
+  }
+  const total = session.ids.length;
+  const pct = total ? Math.round((correct / total) * 1000) / 10 : 0;
+  const scaled = total ? Math.round((correct / total) * 1000) : 0;
+  const passed = scaled >= 700;
+  let html = '<div class="result">';
+  html += "<h2>" + esc(t("result")) + "</h2>";
+  if (session.auto) html += "<p>" + esc(t("autoSubmit")) + "</p>";
+  html += '<div class="score">' + correct + " / " + total + " · " + pct + "%</div>";
+  html += "<p>" + esc(t("scaled")) + "：" + scaled + " / 1000</p>";
+  html += '<p class="' + (passed ? "ok" : "badtext") + '"><strong>' + esc(passed ? t("passed") : t("failed")) + "</strong></p>";
+  html += '<button class="btn ghost" id="backHome" type="button" style="width:auto">' + esc(t("back")) + "</button>";
+  html += "<h3>" + esc(t("review")) + "</h3>";
+  session.ids.forEach((id, idx) => {
+    const q = byId(id);
+    const chosen = session.answers[id];
+    const ok = chosen === q.answer;
+    html += '<div class="qcard" style="margin-top:12px">';
+    html += '<div class="qmeta">' + (idx + 1) + " · " + esc(q.id) + " · " + esc(ok ? t("correct") : t("incorrect")) + "</div>";
+    html += stemHtml(q);
+    html += '<div class="opts">';
+    for (let i = 0; i < 4; i++) {
+      let cls = "opt";
+      if (i === q.answer) cls += " right";
+      else if (chosen === i) cls += " bad";
+      const text = lang === "both" ? esc(q.options[i].en) + "<br>" + esc(q.options[i].zh) : esc(lang === "zh" ? q.options[i].zh : q.options[i].en);
+      html += '<div class="' + cls + '"><span class="letter">' + LETTERS[i] + ".</span>" + text + "</div>";
+    }
+    html += "</div>";
+    html += "<p>" + esc(t("yourAnswer")) + "：" + (chosen === undefined ? esc(t("unanswered")) : LETTERS[chosen]) + " · " + esc(t("correctAnswer")) + "：" + LETTERS[q.answer] + "</p>";
+    html += explainHtml(q, chosen);
+    html += "</div>";
+  });
+  html += "</div>";
+  root.innerHTML = html;
+  document.getElementById("backHome").onclick = goHome;
+}
+
+document.querySelectorAll(".langs button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+document.getElementById("startMock").onclick = () => startSession("mock", shuffle(QUESTIONS.map(q => q.id)), true);
+document.getElementById("startTopic").onclick = () => {
+  const v = document.getElementById("topicSelect").value;
+  const ids = QUESTIONS.filter(q => v === "all" || q.domain === v).map(q => q.id);
+  startSession("topic", ids, false);
+};
+document.getElementById("startWrong").onclick = () => startSession("wrong", loadWrong(), false);
+document.getElementById("startSeq").onclick = () => startSession("seq", QUESTIONS.map(q => q.id), false);
+document.getElementById("startRand").onclick = () => startSession("rand", shuffle(QUESTIONS.map(q => q.id)), false);
+
+setLang("both");
+</script>
+</body>
+</html>
