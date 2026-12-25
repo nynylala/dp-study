@@ -172,6 +172,25 @@
   .score { font-size: 32px; font-weight: 750; margin: 6px 0; }
   .hidden { display: none !important; }
   footer { margin-top: 22px; color: #7b8b9a; font-size: 13px; line-height: 1.5; }
+
+  .study-link {
+    display: inline-block; margin-top: 12px; color: #0b6bcb; font-weight: 650;
+    text-decoration: none; border: 1px solid #cfe0f2; background: #f7fbff;
+    border-radius: 999px; padding: 8px 14px;
+  }
+  .fixline {
+    background: #fff7ed; border: 1px solid #f3d2a8; border-radius: 12px;
+    padding: 10px 12px; margin: 8px 0 12px; line-height: 1.55;
+  }
+  .studynote { margin-top: 10px; line-height: 1.55; }
+  .missbox {
+    background: #fff8f1; border: 1px solid #f0d7a8; border-radius: 12px;
+    padding: 12px 14px; margin: 12px 0;
+  }
+  .missbox ol { margin: 8px 0 0 18px; padding: 0; }
+  .icon.short { background: #eef3ff; color: #3451b2; }
+  .btn.short { background: #3451b2; }
+
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr; }
     header.hero { flex-direction: column; }
@@ -202,6 +221,9 @@
     </header>
 
     <div id="home">
+
+      <p><a class="study-link" id="studyHome" href="https://nynylala.github.io/dp-study/" target="_blank" rel="noopener">返回教學與遊戲頁</a></p>
+      <p class="desc" id="studyHint"></p>
       <div class="note" id="homeNote"></div>
       <div class="grid">
         <article class="card">
@@ -245,6 +267,15 @@
           <p id="m5d"></p>
           <div class="meta"><span id="m5q"></span><span id="m5p"></span></div>
           <button class="btn teal" id="startRand" type="button"></button>
+        </article>
+
+        <article class="card short">
+          <div class="icon short">8</div>
+          <h2 id="m6t"></h2>
+          <p class="zhsub" id="m6s"></p>
+          <p id="m6d"></p>
+          <div class="meta"><span id="m6q"></span><span id="m6p"></span></div>
+          <button class="btn short" id="startShort" type="button"></button>
         </article>
       </div>
     </div>
@@ -318,7 +349,22 @@ const ui = {
     foot: "自擬練習頁，僅供溫習。來源連結指向 Microsoft Learn。若無法連線，仍可閱讀頁內解釋。",
     scoreLine: "得分",
     scaled: "換算分數",
-    autoSubmit: "時間已到，已自動交卷。"
+    autoSubmit: "時間已到，已自動交卷。",
+    m6t: "短時複習", m6s: "只抽 8 題，適合短時間溫習",
+    m6d: "每次抽出 8 題。若已有錯題，會優先放入錯題，其餘再隨機補足。作答後立即顯示解釋。",
+    m6btn: "開始短時複習",
+    studyHome: "返回教學與遊戲頁",
+    studyHint: "舊教學頁不能用網址直接打開某一節。請先打開首頁，再從目錄進入下面寫明的分頁。",
+    fixTitle: "容易記錯的地方",
+    studyGo: "到教學與遊戲頁複習",
+    studyOpen: "請打開教學頁首頁，再進入",
+    missTopics: "最常錯的主題",
+    missNone: "這一輪沒有錯題。",
+    missTimes: "累計答錯次數",
+    redoFirst: "下一輪先重做錯題",
+    finishRound: "完成本輪",
+    roundResult: "本輪結果",
+    roundScore: "本輪答對",
   },
   en: {
     topnote: "DP-600 self-written practice",
@@ -370,7 +416,22 @@ const ui = {
     foot: "Self-written practice page for study. Source links point to Microsoft Learn. Explanations remain readable offline.",
     scoreLine: "Score",
     scaled: "Scaled score",
-    autoSubmit: "Time is up. The exam was submitted automatically."
+    autoSubmit: "Time is up. The exam was submitted automatically.",
+    m6t: "Short Review", m6s: "Only 8 questions, for a short study session",
+    m6d: "Draws 8 questions. Missed questions are included first when there are any, then other questions fill the rest. An explanation appears right after each answer.",
+    m6btn: "Start short review",
+    studyHome: "Back to the teaching and games page",
+    studyHint: "The earlier study page cannot open a section from the address. Open its home page, then use the directory to open the named tab.",
+    fixTitle: "Easy point to mix up",
+    studyGo: "Review on the teaching and games page",
+    studyOpen: "Open the study page home, then open",
+    missTopics: "Topics missed most often",
+    missNone: "No questions were missed in this round.",
+    missTimes: "Times missed",
+    redoFirst: "Next round: missed questions first",
+    finishRound: "Finish this round",
+    roundResult: "Round result",
+    roundScore: "Correct in this round",
   }
 };
 
@@ -388,6 +449,113 @@ function esc(s) {
 }
 function nl(s) { return esc(s).replace(/\n/g, "<br>"); }
 
+
+const STUDY_URL = "https://nynylala.github.io/dp-study/";
+const COUNT_STORE = "dp600-selfwritten-misscount-v1";
+const FIX = {
+  M1: { en: "Viewer can read warehouse data with T-SQL, but it is still the least privileged workspace role and cannot modify content.", zh: "檢視者可以用 T-SQL 讀取倉儲資料，但它仍是不能修改內容的最低工作區角色。", secEn: "Memory tables", secZh: "記憶表" },
+  M2: { en: "Connecting a workspace to Git is limited to the Admin role, not Member or Contributor.", zh: "把工作區連線到 Git 只限系統管理員，成員或參與者都不可以。", secEn: "Learn by module", secZh: "逐模組學" },
+  M3: { en: "Sharing one lakehouse grants read access only. It does not add workspace membership or write permission.", zh: "共用一個湖倉只授予讀取權限，不會加入工作區成員，也不會授予寫入權限。", secEn: "Memory tables", secZh: "記憶表" },
+  M4: { en: "Certified is the badge from an authorized reviewer. Promoted can be set by a user with write permission, and Master data marks a core data source.", zh: "「已認證」是授權審閱者的徽章。「已推廣」可由有寫入權限的人設定，「主要資料」則標示核心資料來源。", secEn: "Memory tables", secZh: "記憶表" },
+  M5: { en: "A deployment pipeline can have two to 10 stages. Three is only the default.", zh: "部署管線可以有二至十個階段。三個只是預設值。", secEn: "Learn by module", secZh: "逐模組學" },
+  M6: { en: "Downstream items in other workspaces are found with impact analysis, not with lineage view alone.", zh: "其他工作區的下游項目要用影響分析查看，不能只靠譜系檢視。", secEn: "Learn by module", secZh: "逐模組學" },
+  M7: { en: "A sensitivity label stays with a supported export, such as Excel. Export does not remove it.", zh: "敏感度標籤會跟著支援的匯出檔案，例如 Excel。匯出不會把它移除。", secEn: "Learn by module", secZh: "逐模組學" },
+  M8: { en: "Semantic model row-level security filters Viewers. It does not filter Admin, Member, or Contributor.", zh: "語意模型的資料列層級安全性會篩選檢視者，不會篩選系統管理員、成員或參與者。", secEn: "Tell-apart duel", secZh: "分清對決" },
+  P1: { en: "Streaming telemetry and IoT events belong in an eventhouse, not in an operational SQL database.", zh: "串流遙測和物聯網事件應放在事件存放區，不是作業用的 SQL 資料庫。", secEn: "Tell-apart duel", secZh: "分清對決" },
+  P2: { en: "Multi-table ACID transactions are a warehouse strength. A lakehouse does not support multi-table transactions.", zh: "多資料表 ACID 交易是倉儲的強項。湖倉不支援多資料表交易。", secEn: "Tell-apart duel", secZh: "分清對決" },
+  P3: { en: "The SQL analytics endpoint is read-only for data changes. Change lakehouse data with Spark.", zh: "SQL 分析端點不能變更資料。要修改湖倉資料，應使用 Spark。", secEn: "Tell-apart duel", secZh: "分清對決" },
+  P4: { en: "Deleting a shortcut does not delete the target data. The shortcut is independent of its target.", zh: "刪除捷徑不會刪除目標資料。捷徑獨立於它的目標。", secEn: "Learn by module", secZh: "逐模組學" },
+  P5: { en: "A fact table stores events and dimension keys. A dimension table describes entities used for filtering and grouping.", zh: "事實資料表儲存事件和維度索引鍵。維度資料表描述用來篩選和分組的實體。", secEn: "Schema diagram", secZh: "結構圖" },
+  P6: { en: "Multiple output destinations are a Dataflow Gen2 feature, not a Gen1-only feature.", zh: "多個輸出目的地是資料流程 Gen2 的功能，不是 Gen1 獨有的功能。", secEn: "Learn by module", secZh: "逐模組學" },
+  P7: { en: "The visual query editor is the no-code canvas for selecting, filtering, and aggregating warehouse data.", zh: "視覺化查詢編輯器是用來選取、篩選和彙總倉儲資料的無程式碼畫布。", secEn: "SQL practice", secZh: "SQL 練習" },
+  P8: { en: "DISTINCT keeps unique rows. ORDER BY only sorts, and TOP only limits the number of rows.", zh: "DISTINCT 保留唯一資料列。ORDER BY 只排序，TOP 只限制資料列數量。", secEn: "SQL practice", secZh: "SQL 練習" },
+  P9: { en: "GROUP BY makes one result row per group. ORDER BY sorts and does not create aggregation groups.", zh: "GROUP BY 讓每個群組產生一列結果。ORDER BY 只排序，不會建立彙總群組。", secEn: "SQL practice", secZh: "SQL 練習" },
+  P10: { en: "In KQL, summarize aggregates rows, and by creates one row for each group.", zh: "在 KQL 中，summarize 用來彙總資料列，by 會為每個群組產生一列。", secEn: "Syntax lookup", secZh: "語法速查" },
+  P11: { en: "CAST and CONVERT change a data type. GROUP BY and ORDER BY do not.", zh: "CAST 和 CONVERT 用來轉換資料類型。GROUP BY 和 ORDER BY 不會轉換類型。", secEn: "SQL practice", secZh: "SQL 練習" },
+  P12: { en: "COPY INTO is the recommended T-SQL way to ingest external files into a warehouse.", zh: "COPY INTO 是把外部檔案擷取到倉儲的建議 T-SQL 方式。", secEn: "SQL practice", secZh: "SQL 練習" },
+  P13: { en: "In a lakehouse, Tables holds structured datasets, and Files holds unstructured or semi-structured data.", zh: "在湖倉中，Tables 存放結構化資料集，Files 存放非結構化或半結構化資料。", secEn: "Schema diagram", secZh: "結構圖" },
+  P14: { en: "A lakehouse automatically gets a read-only SQL analytics endpoint. You do not create it manually to query Delta tables.", zh: "湖倉會自動取得唯讀的 SQL 分析端點。查詢 Delta 資料表不必手動建立它。", secEn: "Learn by module", secZh: "逐模組學" },
+  S1: { en: "Import stores a snapshot. The latest source data appears only after a refresh.", zh: "匯入會儲存快照。只有重新整理之後，才會取得來源的最新資料。", secEn: "Tell-apart duel", secZh: "分清對決" },
+  S2: { en: "Direct Lake on OneLake does not fall back to DirectQuery. Direct Lake on SQL can fall back.", zh: "OneLake 上的 Direct Lake 不會後援到 DirectQuery。SQL 上的 Direct Lake 可以後援。", secEn: "Tell-apart duel", secZh: "分清對決" },
+  S3: { en: "Calculation items apply to explicit measures, not implicit measures. SELECTEDMEASURE is a placeholder, not a delete command.", zh: "計算項目套用到明確量值，不是隱含量值。SELECTEDMEASURE 是預留位置，不是刪除指令。", secEn: "Syntax lookup", secZh: "語法速查" },
+  S4: { en: "Field parameters let readers switch the measure or dimension in a visual by using a slicer.", zh: "欄位參數讓讀者用交叉分析篩選器切換視覺效果中的量值或維度。", secEn: "Learn by module", secZh: "逐模組學" },
+  S5: { en: "A many-to-many relationship between two dimensions commonly needs a bridging table.", zh: "兩個維度之間的多對多關聯，通常需要橋接資料表。", secEn: "Schema diagram", secZh: "結構圖" },
+  S6: { en: "To grow beyond the default 1 GB limit, enable Large semantic model storage format.", zh: "若要超過預設的 1 GB 限制，應啟用大型語意模型儲存格式。", secEn: "Memory tables", secZh: "記憶表" },
+  S7: { en: "The reserved incremental refresh parameters are RangeStart and RangeEnd, and the names are case-sensitive.", zh: "增量重新整理的保留參數是 RangeStart 和 RangeEnd，而且區分大小寫。", secEn: "Syntax lookup", secZh: "語法速查" },
+  S8: { en: "With object-level security, an unauthorized viewer sees the secured table as if it does not exist.", zh: "使用物件層級安全性時，未獲授權的檢視者會覺得受保護的資料表不存在。", secEn: "Tell-apart duel", secZh: "分清對決" }
+};
+
+function loadCounts() {
+  try {
+    const raw = localStorage.getItem(COUNT_STORE);
+    const obj = raw ? JSON.parse(raw) : {};
+    return obj && typeof obj === "object" ? obj : {};
+  } catch (e) { return {}; }
+}
+function bumpMiss(qid) {
+  const obj = loadCounts();
+  obj[qid] = (obj[qid] || 0) + 1;
+  localStorage.setItem(COUNT_STORE, JSON.stringify(obj));
+}
+function studyLinkHtml(q) {
+  const fix = FIX[q.id];
+  const sec = fix ? pair(fix.secEn, fix.secZh) : pair("Learn by module", "逐模組學");
+  return '<p class="studynote"><a href="' + STUDY_URL + '" target="_blank" rel="noopener">' + esc(t("studyGo")) + '</a><br>' + esc(t("studyOpen")) + "：" + nl(sec) + "</p>";
+}
+function fixHtml(q) {
+  const fix = FIX[q.id];
+  if (!fix) return "";
+  return '<div class="fixline" id="fixline"><strong>' + esc(t("fixTitle")) + "</strong><br>" + nl(pair(fix.en, fix.zh)) + "</div>";
+}
+function shortIds() {
+  const missed = loadWrong();
+  const rest = shuffle(QUESTIONS.map(q => q.id).filter(id => !missed.includes(id)));
+  return missed.concat(rest).slice(0, 8);
+}
+function roundMisses() {
+  if (!session) return [];
+  return session.ids.filter(id => {
+    const chosen = session.answers[id];
+    if (chosen === undefined) return session.mode === "mock";
+    return chosen !== byId(id).answer;
+  });
+}
+function topicSummaryHtml() {
+  const misses = roundMisses();
+  let html = '<div class="missbox" id="missTopics"><h3>' + esc(t("missTopics")) + "</h3>";
+  if (!misses.length) {
+    html += "<p>" + esc(t("missNone")) + "</p></div>";
+    return html;
+  }
+  const counts = loadCounts();
+  const groups = {};
+  for (const id of misses) {
+    const q = byId(id);
+    const key = q.domain;
+    if (!groups[key]) groups[key] = { n: 0, hist: 0, ids: [] };
+    groups[key].n += 1;
+    groups[key].hist += counts[id] || 1;
+    groups[key].ids.push(id);
+  }
+  const rows = Object.values(groups).sort((a, b) => b.hist - a.hist || b.n - a.n);
+  html += "<ol>";
+  for (const row of rows) {
+    const label = lang === "en" ? row.ids.join(", ") : row.ids.join("、");
+    const topic = lang === "en" ? DOMAINS[byId(row.ids[0]).domain].en : (lang === "zh" ? DOMAINS[byId(row.ids[0]).domain].zh : DOMAINS[byId(row.ids[0]).domain].en + " / " + DOMAINS[byId(row.ids[0]).domain].zh);
+    html += "<li>" + esc(topic) + " · " + esc(label) + " · " + esc(t("missTimes")) + " " + row.hist + "</li>";
+  }
+  html += "</ol>";
+  html += '<button class="btn orange" id="redoFirst" type="button" style="width:auto">' + esc(t("redoFirst")) + "</button>";
+  html += "</div>";
+  return html;
+}
+function startRedoFirst() {
+  const misses = roundMisses();
+  const rest = session.ids.filter(id => !misses.includes(id));
+  const ids = misses.concat(rest);
+  startSession("seq", ids.length ? ids : QUESTIONS.map(q => q.id), false);
+}
+
 function loadWrong() {
   try {
     const raw = localStorage.getItem(STORE);
@@ -401,7 +569,10 @@ function saveWrong(ids) {
 function recordAnswer(qid, isCorrect) {
   const ids = loadWrong();
   if (isCorrect) saveWrong(ids.filter(id => id !== qid));
-  else if (!ids.includes(qid)) saveWrong(ids.concat(qid));
+  else {
+    bumpMiss(qid);
+    if (!ids.includes(qid)) saveWrong(ids.concat(qid));
+  }
 }
 function shuffle(arr) {
   const a = arr.slice();
@@ -482,6 +653,19 @@ function renderHomeText() {
     sel.appendChild(o);
   }
   sel.value = prev;
+  document.getElementById("studyHome").textContent = lang === "both" ? ui.en.studyHome + " / " + ui.zh.studyHome : t("studyHome");
+  document.getElementById("studyHint").innerHTML = lang === "both" ? nl(ui.en.studyHint + "\n" + ui.zh.studyHint) : nl(t("studyHint"));
+  const m6map = [["m6t","m6t"],["m6s","m6s"],["m6d","m6d"]];
+  for (const [id, key] of m6map) {
+    const el = document.getElementById(id);
+    if (lang === "both" && key.endsWith("t")) el.textContent = ui.en[key];
+    else if (lang === "both" && key.endsWith("s")) el.textContent = ui.zh[key];
+    else if (lang === "both") el.innerHTML = nl(ui.en[key] + "\n" + ui.zh[key]);
+    else el.textContent = t(key);
+  }
+  document.getElementById("startShort").textContent = lang === "both" ? ui.en.m6btn + " / " + ui.zh.m6btn : t("m6btn");
+  document.getElementById("m6q").textContent = lang === "en" ? "Questions: 8" : "題數：8";
+  document.getElementById("m6p").textContent = lang === "en" ? "Short session" : "短時間溫習";
   document.getElementById("foot").textContent = lang === "both" ? ui.zh.foot : t("foot");
   document.getElementById("lang-both").textContent = "EN + 書面語繁體";
   document.getElementById("lang-zh").textContent = "書面語繁體";
@@ -530,7 +714,7 @@ function formatTime(sec) {
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 function modeTitle() {
-  const key = { mock: "m1t", topic: "m2t", wrong: "m3t", seq: "m4t", rand: "m5t" }[session.mode];
+  const key = { mock: "m1t", topic: "m2t", wrong: "m3t", seq: "m4t", rand: "m5t", short: "m6t", redo: "m4t" }[session.mode];
   if (lang === "both") return ui.en[key] + " / " + ui.zh[key];
   return t(key);
 }
@@ -544,6 +728,7 @@ function explainHtml(q, chosen) {
   const right = chosen === q.answer;
   let html = '<div class="explain" id="explain">';
   html += '<h3 class="' + (right ? "ok" : "badtext") + '">' + esc(right ? t("correct") : t("incorrect")) + "</h3>";
+  if (!right) html += fixHtml(q);
   html += "<p><strong>" + esc(t("whyRight")) + "</strong><br>" + nl(pair(q.correctEn, q.correctZh)) + "</p>";
   html += "<p><strong>" + esc(t("whyWrong")) + "</strong></p><ul>";
   for (let i = 0; i < 4; i++) {
@@ -552,6 +737,7 @@ function explainHtml(q, chosen) {
   }
   html += "</ul>";
   html += '<p class="src"><strong>' + esc(t("source")) + "：</strong> " + esc(q.sourceTitle) + '<br><a href="' + esc(q.sourceUrl) + '" target="_blank" rel="noopener">' + esc(q.sourceUrl) + "</a></p>";
+  if (!right) html += studyLinkHtml(q);
   html += "</div>";
   return html;
 }
@@ -566,6 +752,10 @@ function renderQuiz() {
   }
   if (session.mode === "mock" && session.submitted) {
     renderResult();
+    return;
+  }
+  if (session.finished) {
+    renderRoundResult();
     return;
   }
   const q = byId(session.ids[session.index]);
@@ -599,6 +789,7 @@ function renderQuiz() {
   html += '<button class="btn ghost" id="nextBtn" type="button"' + (session.index === session.ids.length - 1 ? " disabled" : "") + ">" + esc(t("next")) + "</button>";
   if (session.mode === "mock") html += '<button class="btn blue" id="submitBtn" type="button">' + esc(t("submit")) + "</button>";
   if (session.mode === "wrong") html += '<button class="btn ghost" id="clearWrong" type="button">' + esc(t("clearWrong")) + "</button>";
+  if (session.mode !== "mock") html += '<button class="btn blue" id="finishRound" type="button">' + esc(t("finishRound")) + "</button>";
   html += "</div>";
   html += '<div class="palette" id="palette">';
   session.ids.forEach((id, idx) => {
@@ -618,6 +809,8 @@ function renderQuiz() {
   if (clr) clr.onclick = () => {
     if (confirm(t("clearConfirm"))) { saveWrong([]); goHome(); }
   };
+  const fin = document.getElementById("finishRound");
+  if (fin) fin.onclick = () => { session.finished = true; renderRoundResult(); };
   root.querySelectorAll("[data-opt]").forEach(btn => {
     btn.onclick = () => choose(Number(btn.dataset.opt));
   });
@@ -650,6 +843,39 @@ function submitMock(auto) {
   renderResult();
 }
 
+
+function renderRoundResult() {
+  const root = document.getElementById("quiz");
+  let correct = 0;
+  let answered = 0;
+  for (const id of session.ids) {
+    if (session.answers[id] !== undefined) answered++;
+    if (session.answers[id] === byId(id).answer) correct++;
+  }
+  let html = '<div class="result" id="roundResult">';
+  html += "<h2>" + esc(t("roundResult")) + "</h2>";
+  html += '<div class="score">' + esc(t("roundScore")) + " " + correct + " / " + session.ids.length + "</div>";
+  html += topicSummaryHtml();
+  html += '<div class="navrow"><button class="btn ghost" id="backHome" type="button">' + esc(t("back")) + "</button></div>";
+  html += "<h3>" + esc(t("review")) + "</h3>";
+  session.ids.forEach((id, idx) => {
+    const q = byId(id);
+    const chosen = session.answers[id];
+    if (chosen === undefined) return;
+    const ok = chosen === q.answer;
+    html += '<div class="qcard" style="margin-top:12px">';
+    html += '<div class="qmeta">' + (idx + 1) + " · " + esc(q.id) + " · " + esc(ok ? t("correct") : t("incorrect")) + "</div>";
+    html += stemHtml(q);
+    html += explainHtml(q, chosen);
+    html += "</div>";
+  });
+  html += "</div>";
+  root.innerHTML = html;
+  document.getElementById("backHome").onclick = goHome;
+  const redo = document.getElementById("redoFirst");
+  if (redo) redo.onclick = startRedoFirst;
+}
+
 function renderResult() {
   const root = document.getElementById("quiz");
   let correct = 0;
@@ -666,6 +892,7 @@ function renderResult() {
   html += '<div class="score">' + correct + " / " + total + " · " + pct + "%</div>";
   html += "<p>" + esc(t("scaled")) + "：" + scaled + " / 1000</p>";
   html += '<p class="' + (passed ? "ok" : "badtext") + '"><strong>' + esc(passed ? t("passed") : t("failed")) + "</strong></p>";
+  html += topicSummaryHtml();
   html += '<button class="btn ghost" id="backHome" type="button" style="width:auto">' + esc(t("back")) + "</button>";
   html += "<h3>" + esc(t("review")) + "</h3>";
   session.ids.forEach((id, idx) => {
@@ -691,6 +918,8 @@ function renderResult() {
   html += "</div>";
   root.innerHTML = html;
   document.getElementById("backHome").onclick = goHome;
+  const redo = document.getElementById("redoFirst");
+  if (redo) redo.onclick = startRedoFirst;
 }
 
 document.querySelectorAll(".langs button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
@@ -703,6 +932,7 @@ document.getElementById("startTopic").onclick = () => {
 document.getElementById("startWrong").onclick = () => startSession("wrong", loadWrong(), false);
 document.getElementById("startSeq").onclick = () => startSession("seq", QUESTIONS.map(q => q.id), false);
 document.getElementById("startRand").onclick = () => startSession("rand", shuffle(QUESTIONS.map(q => q.id)), false);
+document.getElementById("startShort").onclick = () => startSession("short", shortIds(), false);
 
 setLang("both");
 </script>
